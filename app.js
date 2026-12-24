@@ -846,11 +846,25 @@ document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') coo
 const RISE = '.trait,.fine>div,.role,.deck>div,.kz,.gcities>*,.dict>div,.three>div,.pic>.art,.cols>div', riseIO = new IntersectionObserver(l => { let n = 0; l.forEach(x => { if (!x.isIntersecting) return; riseIO.unobserve(x.target); x.target.style.setProperty('--d', Math.min(n++, 5)*70+'ms'); x.target.classList.add('up3'); }); });
 const riseAll = v => { if (!calm()) $('v-'+v).querySelectorAll(RISE).forEach(x => { if (!x.dataset.r) { x.dataset.r = 1; riseIO.observe(x); } }); };
 
+/* главы жизни: лента, где высота блока это заметность */
+let longSel = null;
+const longAge = t => Math.floor((t-C.utc)/YR);
+const longBar = Z => Z.list.map((q, i) => { const a = longAge(q.from), b = Math.min(90, (q.to-C.utc)/YR), now = Date.now() >= q.from && Date.now() < q.to; return `<button type="button" class="lch ${q.lv}" style="flex-grow:${Math.max(6, b-a).toFixed(0)}" data-long="${i}" aria-pressed="${i === longSel}" aria-label="${LONG[lang].lv[q.lv][0]}, ${longAges(q)}${now ? ', '+LONG[lang].here : ''}"><i>${now ? `<svg viewBox="-24 -24 48 48">${ci(0, 0, 21, CR, '#4d0519', 3)}${face(0, 0, .7)}</svg>` : ''}</i><span>${a}</span></button>`; }).join('');
+const longAges = q => (q.to-C.utc)/YR >= 90 ? LONG[lang].till(longAge(q.from)) : LONG[lang].ages(longAge(q.from), longAge(q.to));
+const longCard = Z => { const X = LONG[lang], q = Z.list[longSel], [h, t, tip] = X.lv[q.lv], my = d => fmt(new Date(d), {month:'long', year:'numeric'}).replace(/\s?г\.$/, ''), now = Date.now() >= q.from && Date.now() < q.to; return `<p class="lab">${longAges(q)}${now ? '. '+X.here : ''}</p><h3>${h}</h3><p>${X.theme(HOUSE[(q.z-C.pts.asc.sign+12)%12])}</p><p>${t}</p><p><b>${LIFE[lang].tip}.</b> ${tip}</p>${q.turn && (q.turn-C.utc)/YR < 90 ? `<p>${X.turn(my(q.turn))}</p>` : ''}`; };
+function longBox() {
+  const X = LONG[lang], Z = lifeChapters(C); if (!Z) return `<h3 class="gap">${X.h}</h3><p>${X.notime}</p>`;
+  const now = Date.now(), my = d => fmt(new Date(d), {month:'long', year:'numeric'}).replace(/\s?г\.$/, ''), at = Z.list.findIndex(q => now >= q.from && now < q.to); longSel = at < 0 ? (now < C.utc ? 0 : Z.list.length-1) : at;
+  const near = Z.list.flatMap(q => q.parts).filter(q => q.lv === 'top' && q.to > now && q.from < now+15*YR).slice(0, 4);
+  return `<h2 class="gap">${X.h}</h2><p>${X.p}</p>${Z.edge ? `<p><b>${X.edge}</b></p>` : ''}<div class="lbar" id="longb">${longBar(Z)}</div><div class="panel wide" id="longc" aria-live="polite">${longCard(Z)}</div><h3>${X.next}</h3>${near.length ? `<p>${X.nextp}</p><ul class="list">${near.map(q => `<li><b>${my(q.from)} – ${my(q.to)}</b>${q.from <= now ? `. ${FAME[lang].now}` : `. ${X.ages(longAge(q.from), longAge(q.to))}`}</li>`).join('')}</ul>` : `<p>${X.no}</p>`}<p class="src">${X.from}</p>`;
+}
+function longSet(i) { longSel = i; const Z = lifeChapters(C); for (const b of $('longb').children) b.setAttribute('aria-pressed', +b.dataset.long === i); $('longc').innerHTML = longCard(Z); }
+
 /* когда придёт признание */
 function fameView() {
   const X = FAME[lang], {now, rows} = fameYears(C, new Date()), my = d => fmt(d, {month:'long', year:'numeric'}).replace(/\s?г\.$/, ''), next = rows.filter(r => r.age >= now), top = Math.max(0, ...next.map(r => r.s.length)), best = next.filter(r => r.s.length === top);
-  return `<h2>${X.h}</h2><p>${X.p}</p><p class="big">${top > 1 ? X.best(best.map(r => X.age(r.age)).join(', '), top) : X.flat}</p>${C.known ? '' : `<p>${X.notime}</p>`}<div class="cusps">${rows.map(r => `<details class="cusp" ${r === best[0] && top > 1 ? 'open' : ''}><summary><span class="ic">${r.age}</span><span><b>${r.s.map(([k]) => X.s[k][0]).join(' + ')}</b><small>${r.age < now ? X.was : r.age === now ? X.now : X.soon}: ${my(r.from)} – ${my(r.to)}</small></span></summary><div>${r.s.map(([k, t]) => `<p><b>${X.s[k][0]}${t.length ? `, ${[...new Set(t.map(my))].join('; ')}` : ''}.</b> ${X.s[k][1]}</p><p class="src">${X.s[k][2]}</p>`).join('')}</div></details>`).join('')}</div>
-  <h3 class="gap">${X.fromh}</h3><ul class="list">${X.from.map(t => `<li>${t}</li>`).join('')}</ul>`;
+  return `<h2>${X.h}</h2><p>${X.p}</p><p class="big">${top > 1 ? X.best(best.map(r => X.age(r.age)).join(', '), top) : X.flat}</p>${C.known ? '' : `<p>${X.notime}</p>`}<div class="cusps">${rows.map(r => `<details class="cusp" ${r === best[0] && top > 1 ? 'open' : ''}><summary><span class="ic">${r.age}</span><span><b>${r.s.map(([k]) => (X.s[k] || LONG[lang].s)[0]).join(' + ')}</b><small>${r.age < now ? X.was : r.age === now ? X.now : X.soon}: ${my(r.from)} – ${my(r.to)}</small></span></summary><div>${r.s.map(([k, t]) => `<p><b>${(X.s[k] || LONG[lang].s)[0]}${t.length ? `, ${[...new Set(t.map(my))].join('; ')}` : ''}.</b> ${(X.s[k] || LONG[lang].s)[1]}</p><p class="src">${(X.s[k] || LONG[lang].s)[2]}</p>`).join('')}</div></details>`).join('')}</div>
+  ${longBox()}<h3 class="gap">${X.fromh}</h3><ul class="list">${X.from.map(t => `<li>${t}</li>`).join('')}</ul>`;
 }
 
 /* периоды */
@@ -1104,7 +1118,7 @@ const fill = p => { $('name').value = p?.name||''; $('date').value = p?.date||''
 function switchPerson() { geoPick = null; elSel = skySel = lifeSel = orbSel = kZone = null; kStep = monSel = 0; busy?.abort(); spread = null; allRoles = false; sel = 'sun'; recalc(); render(); }
 document.addEventListener('click', e => {
   /* сайт вокруг может ставить свои data-… на html и body: это не кнопки */
-  let b = e.target.closest('[data-go],[data-act],[data-person],[data-sys],[data-row],[data-deep],[data-spread],[data-q],[data-sec],[data-lang],[data-vote],[data-route],[data-all],[data-career],[data-pair-add],[data-rel],[data-duo],[data-pp],[data-gtheme],[data-greg],[data-zoom],[data-gq],[data-geo],[data-wz],[data-wd],[data-karma],[data-del],[data-about],[data-flip],[data-solar],[data-exp],[data-mode],[data-tour],[data-el],[data-skp],[data-mk],[data-turn],[data-own],[data-today],[data-day],[data-shift],[data-cal],[data-life],[data-lifego],[data-lifeai],[data-orb],[data-live],[data-heart],[data-purse],[data-kin],[data-sect],[data-might],[data-mday],[data-kstep],[data-kzone],[data-mon]'); if (b === document.documentElement || b === document.body) b = null; if (panned) { panned = false; return; } if (!b) { const m = e.target.closest('#mapbox svg'); if (m) mapTap(e, m); return; } const d = b.dataset;
+  let b = e.target.closest('[data-go],[data-act],[data-person],[data-sys],[data-row],[data-deep],[data-spread],[data-q],[data-sec],[data-lang],[data-vote],[data-route],[data-all],[data-career],[data-pair-add],[data-rel],[data-duo],[data-pp],[data-gtheme],[data-greg],[data-zoom],[data-gq],[data-geo],[data-wz],[data-wd],[data-karma],[data-del],[data-about],[data-flip],[data-solar],[data-exp],[data-mode],[data-tour],[data-el],[data-skp],[data-mk],[data-turn],[data-own],[data-today],[data-day],[data-shift],[data-cal],[data-life],[data-lifego],[data-lifeai],[data-orb],[data-live],[data-heart],[data-purse],[data-kin],[data-sect],[data-might],[data-long],[data-mday],[data-kstep],[data-kzone],[data-mon]'); if (b === document.documentElement || b === document.body) b = null; if (panned) { panned = false; return; } if (!b) { const m = e.target.closest('#mapbox svg'); if (m) mapTap(e, m); return; } const d = b.dataset;
   if (d.go) { location.hash = d.go; if (d.fix) setTimeout(() => { editing = cur; fill(person()); chartView(); $('time').focus(); }, 60); }
   else if (d.del) {
     if (d.del === '1') { d.del = '2'; b.textContent = WX[lang].del2; setTimeout(() => { if (b.isConnected) { b.dataset.del = '1'; b.textContent = WX[lang].del; } }, 4000); return; }
@@ -1145,6 +1159,7 @@ document.addEventListener('click', e => {
   else if (d.kin) kinSet(d.kin);
   else if (d.sect) sectSet(d.sect);
   else if (d.might) mightSet(d.might);
+  else if (d.long) longSet(+d.long);
   else if (d.mday) moonDay(d.mday);
   else if (d.orb) { orbSet(+d.orb); if (innerWidth <= 820) $('orbc').scrollIntoView({block:'nearest', behavior:calm() ? 'auto' : 'smooth'}); }
   else if (d.kstep) { const nav = b.classList.contains('quiet'), up = +d.kstep > kStep; kStep = +d.kstep; $('kpath').innerHTML = kPath(); const q = $('kpath').querySelectorAll('.row button'); (nav ? q[up ? 1 : 0].disabled ? q[up ? 0 : 1] : q[up ? 1 : 0] : $('kpath').querySelectorAll('.steps4 button')[kStep]).focus({preventScroll:true}); }

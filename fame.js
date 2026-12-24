@@ -35,6 +35,8 @@ function fameYears(c, now) {
   for (let a = a0; a < a0+15; a++) if (a%12 === 9) put(a, 'ten', null);
   const end = +born(a0+15), scan = (pl, goals) => { let p = {}, pt = 0; for (let t = +born(a0); t < end; t += 10*864e5) { const l = lonOf(pl, A.MakeTime(new Date(t))); for (const [k, g] of goals) { const v = ((l-g+540)%360+360)%360-180, q = p[k]; if (q != null && Math.abs(v) < 40 && Math.abs(q) < 40 && q*v <= 0 && q !== 0) { const h = new Date(pt+(t-pt)*Math.abs(q)/(Math.abs(q)+Math.abs(v))); let a = h.getFullYear()-y; if (h < born(a)) a--; if (a > 0) put(a, k, h); } p[k] = v; } pt = t; } };
   const T = c.pts; scan('jupiter', [['ret', T.jupiter.lon], ['sun', T.sun.lon], ...(T.mc ? [['mc', T.mc.lon]] : [])]); if (T.mc) scan('saturn', [['sat', T.mc.lon]]);
-  const out = Object.keys(rows).map(Number).sort((a, b) => a-b).map(a => ({age:a, from:born(a), to:born(a+1), s:['ten','mc','ret','sun','sat'].filter(k => rows[a][k]).map(k => [k, rows[a][k].filter(Boolean)])}));
+  /* сильные отрезки глав: если занимают больше половины года */
+  const Z = lifeChapters(c); if (Z) for (let a = a0; a < a0+15; a++) { const x = +born(a), y1 = +born(a+1), P = Z.list.flatMap(q => q.parts).filter(q => q.lv === 'top' && q.to > x && q.from < y1); if (P.reduce((n, q) => n+Math.min(q.to, y1)-Math.max(q.from, x), 0) > (y1-x)/2) put(a, 'zr', null); }
+  const out = Object.keys(rows).map(Number).sort((a, b) => a-b).map(a => ({age:a, from:born(a), to:born(a+1), s:['ten','mc','ret','sun','sat','zr'].filter(k => rows[a][k]).map(k => [k, rows[a][k].filter(Boolean)])}));
   if (fameCache.size > 20) fameCache.clear(); const res = {now:age0, rows:out}; fameCache.set(key, res); return res;
 }
