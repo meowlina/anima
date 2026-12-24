@@ -1156,7 +1156,7 @@ function render() {
 }
 addEventListener('hashchange', () => { render(); scrollTo(0,0); });
 /* выбор языка: кнопка с глобусом и список */
-const LANG_LIST = {ru:'Русский', ro:'Română', en:'English', it:'Italiano'};
+const LANG_LIST = {ru:'Русский', ro:'Română', en:'English', it:'Italiano', es:'Español'};
 /* новые языки лежат отдельными файлами и грузятся, когда их выбрали */
 const langLoad = l => PACKS[l] || !LANG_LIST[l] ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = l+'.js'; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.append(s); }).then(() => { WX[l] = LOCAL[l].WX; ASK[l] = LOCAL[l].ASK; });
 async function langPick(l) {
