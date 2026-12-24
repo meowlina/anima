@@ -222,5 +222,8 @@ button.card,button.card:hover,button.card:not(#x):active{transform:none;filter:n
 @media(prefers-reduced-motion:reduce){.mdb,.stm,.mdsay.on{animation:none}}
 #mday .big{font-size:clamp(20px,2vw,24px);line-height:1.35}
 .mdweek li.on{background:#ffb3bd}.solq .why{margin-top:16px}.panel .solq{margin-top:18px}
+.whole .ic svg{width:25px;height:25px}.ruby .whole+.gap{margin-top:38px}
+.gcities p{margin:12px 0 0;font-size:16px;font-weight:400;line-height:1.45}.gcities .hl{font:inherit;font-weight:600;display:inline;color:#c4123a}.regs{margin-top:14px}#gcres{margin-top:24px}
+.src{font-size:15px;color:var(--mute)}
 
 #cfab,#cp{display:none!important}

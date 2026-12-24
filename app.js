@@ -20,7 +20,7 @@ const recalc = () => { C = person() ? natal(person(), system) : nowChart(); };
 /* колесо: рубиновое солнце с лучами */
 /* экспорт */
 let saver = null, saverKnown = false, expBusy = false;
-const EXP_SEC = {me:['core','live','birth','char','both','heart'], mate:['mate'], more:['purse','kin','tend','cusp','love','money','body','shadow','path','fine']};
+const EXP_SEC = {me:['core','live','birth','char','both','heart'], mate:['mate'], more:['purse','kin','tend','cusp','love','money','body','shadow','path','fine','whole']};
 function expCollect(on) {
   const X = EXP[lang], out = [], p = person(), add = l => { if (out.length && l.length) l[0].br = true; out.push(...l); }, clean = s => s.replace(/^<svg [^>]*>/, '<svg viewBox="0 0 700 700" width="700" height="700" xmlns="http://www.w3.org/2000/svg">').replace(rays(350,350,288,345,36,CR), rays(350,350,288,345,36,'#c4123a')).replace(/url\(#gDisc\)/g, '#a80d33').replace(/url\(#[^)]*\)/g, '#8d0a2c');
   if (on.chart) { out.push({t:'svg', s:clean(solarWheel(C)), w:270}, {t:'h2', s:X.planets}, ...Object.keys(C.pts).map(k => ({t:'li', s:`${NAMES[k]}: ${posT(C.pts[k])}${C.pts[k].house ? ', '+U.hN(C.pts[k].house) : ''}${C.pts[k].retro ? ', R' : ''}`})), {t:'h2', s:X.asp}, ...C.asp.slice(0, 14).map(a => ({t:'li', s:aspName(a)}))); }
@@ -227,10 +227,11 @@ function popBody(key) {
   if (t === 's') return [SG[v], SIGNS[v], `<p>${BASICS.sign[v]} ${ELS[v%4]}.</p>${mine(k => C.pts[k].sign === +v)}${Object.keys(C.pts).filter(k => C.pts[k].sign === +v && IN_SIGN[k]).map(k => `<p><b>${NAMES[k]}.</b> ${IN_SIGN[k][v].text}</p>`).join('')}`];
   if (t === 'h') { const s = Math.floor(C.cusps[v]/30); return [null, `${up1(U.hN(+v+1))}: ${HOUSE[v]}`, `<p>${BASICS.house[v]}</p><p>${X.cusp(SIGN_IN[s], NAMES[RULER[s]])} ${person() ? DEEP[lang].cusps[v][s] : ''}</p>${mine(k => C.pts[k].house === +v+1)}${Object.keys(C.pts).filter(k => C.pts[k].house === +v+1 && IN_HOUSE[k]).map(k => `<p><b>${NAMES[k]}.</b> ${IN_HOUSE[k][v]}</p>`).join('')}`, +v+1]; }
   if (t === 'a') { const a = C.asp[v], x = aspText(a); return [PG[a.a], `${NAMES[a.a]} + ${NAMES[a.b]}`, `<p class="why">${up1(U.asp[a.k])}, ${a.orb.toFixed(1)}°. ${x?.tense ? X.hard : X.soft}</p>${x ? `<p><b>${x.t}</b></p>` : ''}<p>${BASICS.aspect[a.k][1]}</p><p>${NAMES[a.a]}: ${T[a.a]}. ${NAMES[a.b]}: ${T[a.b]}.</p>`]; }
-  if (t === 'l') { const g = key.split(':')[2], near = geoBig ? geoBig.map(c => ({c, n:acgNear(geoNow().B, c.lat, c.lon, 350).find(n => n.k === v && n.ang === g)})).filter(x => x.n).slice(0, 6) : []; return [PG[v], lineName(v, g), `<p><b>${GEOTXT[lang].txt[v][g]}</b></p><p>${BASICS.planet[v]}</p>${near.length ? `<p class="why">${near.map(x => nmC(x.c)).join(', ')}</p>` : ''}`]; }
+  if (t === 'l') { const g = key.split(':')[2], near = HUBS.map(c => ({c, n:acgNear(geoNow().B, c.lat, c.lon, 350).find(n => n.k === v && n.ang === g)})).filter(x => x.n).sort((x, y) => x.n.km-y.n.km).slice(0, 8); return [PG[v], lineName(v, g), `<p><b>${GEOTXT[lang].txt[v][g]}</b></p><p>${BASICS.planet[v]}</p>${near.length ? `<p class="why">${near.map(x => nmC(x.c)).join(', ')}</p>` : ''}`]; }
   if (t === 'g') { const x = geoNow().dots[v]; return [null, `${nmC(x.c)}, ${esc(country(x.c.cc))}`, cityBody(x.c), '★']; }
   if (t === 'gb') { const p = person(), n = cityName(p); return [null, GEOTXT[lang].born+(n ? ': '+esc(n) : ''), cityBody(p), '●']; }
-  if (t === 'gc' || t === 'gp') { const c = t === 'gp' ? geoPick : geoBig[v]; return [null, `${nmC(c)}, ${esc(country(c.cc))}`, cityBody(c), '●']; }
+  if (t === 'gh') { const c = HUBS[v]; return [null, `${nmC(c)}, ${esc(country(c.cc))}`, cityBody(c), '●']; }
+  if (t === 'gc' || t === 'gp') { const c = t === 'gp' ? geoPick : (geoBig || HUBS)[v]; return [null, `${nmC(c)}, ${esc(country(c.cc))}`, cityBody(c), '●']; }
   const side = v, k = key.split(':')[2], D = pairNow, c = D[side], who = esc(side === 'a' ? D.na : D.nb), L = D.list.filter(x => x[side] === k).slice(0, 5);
   return [PG[k], `${who}: ${NAMES[k]} ${SIGN_IN[c.pts[k].sign]}`, `<p>${BASICS.planet[k]}</p>${L.length ? `<ul class="list">${L.map(x => li(up1(D.say(x)), D.src(x))).join('')}</ul>` : `<p>${X.nolinks}</p>`}`];
 }
@@ -288,6 +289,7 @@ function chartView() {
     <div class="row"><button class="main" data-go="#reading">${U.read}</button><button data-tour="1">${SIMP[lang].tour}</button><button class="quiet" data-exp="all">${EXP[lang].open}</button><button class="quiet" data-act="edit">${U.edit}</button><button class="quiet" data-act="add">${U.add}</button><button class="quiet" data-del="1">${WX[lang].del}</button></div>${modeBox()}${people.length>1?`<div class="row">${people.map((x,i)=>`<button class="${i===cur?'':'quiet'}" data-person="${i}">${esc(x.name||x.date)}</button>`).join('')}</div>`:''}`;
   $('chartmore').hidden = !p; $('chartmore').innerHTML = `<div class="cols"><div><div id="detail"></div></div><div class="tech"><table><thead><tr><th>${U.th[0]}</th><th>${U.th[1]}</th>${C.known?`<th>${U.th[2]}</th>`:''}</tr></thead><tbody>${ks.map(k=>`<tr data-row="${k}" style="cursor:pointer"><td>${glyph(PG[k])} ${NAMES[k]}</td><td>${posT(C.pts[k])}${C.pts[k].retro?' R':''}</td>${C.known?`<td>${C.pts[k].house}</td>`:''}</tr>`).join('')}</tbody></table>
   ${C.known?`<div class="row"><button class="${system==='placidus'?'':'quiet'}" data-sys="placidus">${U.plac}</button><button class="${system==='whole'?'':'quiet'}" data-sys="whole">${U.whole}</button></div>${C.polar?`<p class="why">${U.polar}</p>`:''}`: p?`<p class="why">${U.nohouse}</p>`:''}</div></div>`;
+  $('whole').hidden = open; $('whole').innerHTML = open ? '' : `<h2>${WHOLE[lang].h}</h2>${wholeBox()}`;
   $('hint').textContent = WX[lang].hint; shutPop(); wheel(); detail();
   skyStop(); $('plain').hidden = $('sky').hidden = open; $('plain').innerHTML = open ? '' : plainView(); $('sky').innerHTML = open ? '' : skyView(); if (!open) skyWire();
 }
@@ -401,7 +403,7 @@ const cuspSign = n => Math.floor(C.cusps[n-1]/30);
 const need = () => `<div class="band velvet"><div class="panel wide"><h1>${U.need_h}</h1><p>${U.need_p}</p><button class="main" data-go="#chart">${U.need_b}</button></div></div>`;
 const aiBox = (attr, label) => `<div class="ai" ${sample?'':'hidden'}><button class="main" ${attr}>${label}</button><div class="ans" hidden></div></div>`;
 const art = n => `<div class="art">${cardArt(DECK[n])}</div>`;
-const READ_OPEN = ['core','live','birth','char','both','heart','mate','purse','kin'];
+const READ_OPEN = ['core','live','birth','char','both','heart','mate','purse','kin','whole'];
 /* большой портрет */
 function portrait() {
   const R = PORT[lang], P = C.pts, pm = (k, s) => `<p><span class="lab">${R.good}</span>${IN_SIGN[k][s].plus}</p><p><span class="lab">${R.bad}</span>${IN_SIGN[k][s].minus}</p>`;
@@ -561,6 +563,13 @@ function mateBox() {
   out += it(R.whov, inP('venus'), type(P.venus.sign))+it(R.spark, inP('mars'), `<p>${IN_SIGN.mars[P.mars.sign].plus}. ${IN_SIGN.mars[P.mars.sign].text}</p>`)+it(R.home, inP('moon'), `<p>${IN_SIGN.moon[P.moon.sign].text}</p>`);
   return out+it(R.f, '', `<div class="meter" role="img" aria-label="${lv} / 3">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</div><p><b>${R.flv[lv]}</b></p>${f.length ? `<ul class="list">${f.map(([k]) => `<li>${up1(R.fr[k])}</li>`).join('')}</ul>` : ''}<p class="why">${R.fn}</p>`);
 }
+/* вся картина */
+const wholeSay = k => { const X = SIMP[lang], q = C.pts[k]; return X.who[k] ? `${X.who[k]} ${X.how[q.sign]}${q.house ? `, ${X.most} ${X.wh[q.house-1]}` : ''}` : WHOLE[lang].small[k]; };
+function wholeBox() {
+  const W0 = WHOLE[lang], X = SIMP[lang], top = l => l.indexOf(Math.max(...l)), e = top(C.el), m = top(C.mo), a = topLink(), low = C.el.map((v, i) => v/C.elSum <= .08 ? i : -1).filter(i => i >= 0), pc = v => Math.round(v/C.elSum*100);
+  const row = k => { const q = C.pts[k], s = IN_SIGN[k]?.[q.sign], ho = q.house && k !== 'asc' && k !== 'mc' ? q.house : 0; return `<details class="cusp"><summary><span class="ic">${glyph(PG[k])}</span><span><b>${NAMES[k]} ${SIGN_IN[q.sign]}${ho ? ', '+U.hN(ho) : ''}</b><small>${wholeSay(k)}</small></span></summary><div><p>${signLine(k)}</p>${s?.plus ? `<p><b>${W0.gift}.</b> ${up1(s.plus)}.</p><p><b>${W0.cost}.</b> ${up1(s.minus)}.</p>` : ''}${ho ? `<p><b>${W0.house}: ${HOUSE[ho-1]}.</b>${hs(k)}</p>` : ''}${q.retro && k !== 'node' && k !== 'lilith' ? `<p>${W0.back}</p>` : ''}<p class="when">${posT(q)}</p></div></details>`; };
+  return `<p>${W0.p}</p>${C.known ? '' : `<p>${W0.nohouse}</p>`}<div class="cusps whole">${Object.keys(C.pts).map(row).join('')}</div><h3 class="gap">${W0.in}</h3><p class="big">${['sun','moon'].map(k => wholeSay(k)+'.').join(' ')}</p><ul class="list"><li><b>${W0.main}${low1(ELS[e])}, ${pc(C.el[e])}%.</b> ${EL_HI[e]}</li>${low.length ? `<li><b>${W0.less}${low.map(i => low1(ELS[i])).join(', ')}.</b> ${low.map(i => EL_LO[i]).join(' ')}</li>` : ''}<li><b>${W0.act}${low1(X.mo[m][0])}.</b> ${X.mo[m][1]}</li>${C.known ? `<li><b>${W0.zone}${HOUSE[fullHouse()]}.</b></li>` : ''}${a ? `<li><b>${W0.link}${NAMES[a.a]} + ${NAMES[a.b]}.</b> ${aspText(a).t}</li>` : ''}</ul>`;
+}
 function readingView() {
   if (!person()) { $('reading').innerHTML = need(); return; }
   const k = C.known, el = C.el.map(x => x/C.elSum), hi = el.indexOf(Math.max(...el)), lo = el.map((x,i)=>x<=.08?i:-1).filter(i=>i>=0), desc = k && (C.pts.asc.sign+6)%12, ru = k && RULER[C.pts.asc.sign];
@@ -584,9 +593,10 @@ function readingView() {
   ['body',8,`<ul class="list">${[...new Set([k?cuspSign(6):null,C.pts.sun.sign,C.pts.moon.sign,k?C.pts.asc.sign:null].filter(x=>x!=null))].map(s=>li(BODY_SIGN[s][1],`${SIGNS[s]}: ${BODY_SIGN[s][0]}`)).join('')}</ul><div style="margin-top:20px">${ELS.map((e,i)=>`<div class="tend"><b>${e}</b><span>${Math.round(el[i]*100)}%</span></div><div class="bar"><i style="width:${el[i]*100}%"></i></div>`).join('')}<p>${EL_HI[hi]} ${lo.map(i=>EL_LO[i]).join(' ')}</p></div><p class="why">${U.health}</p>`],
   ['shadow',15,`<ul class="list">${li(S_SIGN[C.pts.saturn.sign]+hs('saturn'),inP('saturn'))}${li(LILITH[C.pts.lilith.sign],inP('lilith'))}${k?li(IN_HOUSE.pluto[C.pts.pluto.house-1],U.inH(NAMES.pluto,C.pts.pluto.house)):''}${k&&C.pts.chiron?li(IN_HOUSE.chiron[C.pts.chiron.house-1],U.inH(NAMES.chiron,C.pts.chiron.house)):''}</ul>`],
   ['path',17,`<ul class="list">${li(U.growp(NODE_SIGN[C.pts.node.sign])+(k?' '+IN_HOUSE.node[C.pts.node.house-1]:''),inP('node'))}${k?li(U.rul(NAMES[ru],T[ru],HOUSE[C.pts[ru].house-1]),U.rulw):''}</ul>`],
-  ['fine',null,`<p>${D.fine_p}</p><div class="fine">${fineDetails(C, D, U).map(([h, t, y]) => `<div>${y ? `<span class="lab">${y}</span>` : ''}<h3>${h}</h3><p>${t}</p></div>`).join('')}</div>`]];
-  const ttl = id => ({core:PORT[lang].h, live:LIVE[lang].nav, heart:HEART[lang].nav, purse:PURSE[lang].nav, kin:KIN[lang].nav, birth:PORT[lang].b, mate:PORT[lang].m})[id] || U.sec[id] || D[id];
-  $('reading').innerHTML = `<div class="band" style="padding-bottom:24px"><h1>${U.you(esc(person().name))}</h1><div class="row" style="margin:0 0 18px">${modeBox()}<button class="quiet" data-exp="all">${EXP[lang].open}</button></div><div class="scroll">${secs.map(s=>`<a href="#reading" data-sec="${s[0]}">${ttl(s[0])}</a>`).join('')}</div></div>` + secs.map(([id,n,body],i) => `<div class="band ${id === 'kin' ? 'ruby' : ['blush','','ruby',''][i%4]}" id="s-${id}">${READ_OPEN.includes(id) ? `<h2>${ttl(id)}</h2>` : `<details class="fold"><summary><h2>${ttl(id)}</h2></summary>`}${n===null?body:`<div class="pic ${i%2?'flip':''}"><div>${body}</div>${art(n)}</div>`}${id === 'mate' && ageOf(person()) < 18 ? '' : aiBox(`data-deep="${ttl(id)}"`,U.deep)}${READ_OPEN.includes(id) ? '' : '</details>'}</div>`).join('');
+  ['fine',null,`<p>${D.fine_p}</p><div class="fine">${fineDetails(C, D, U).map(([h, t, y]) => `<div>${y ? `<span class="lab">${y}</span>` : ''}<h3>${h}</h3><p>${t}</p></div>`).join('')}</div>`],
+  ['whole',null,wholeBox()]];
+  const ttl = id => ({core:PORT[lang].h, live:LIVE[lang].nav, heart:HEART[lang].nav, purse:PURSE[lang].nav, kin:KIN[lang].nav, birth:PORT[lang].b, mate:PORT[lang].m, whole:WHOLE[lang].h})[id] || U.sec[id] || D[id];
+  $('reading').innerHTML = `<div class="band" style="padding-bottom:24px"><h1>${U.you(esc(person().name))}</h1><div class="row" style="margin:0 0 18px">${modeBox()}<button class="quiet" data-exp="all">${EXP[lang].open}</button></div><div class="scroll">${secs.map(s=>`<a href="#reading" data-sec="${s[0]}">${ttl(s[0])}</a>`).join('')}</div></div>` + secs.map(([id,n,body],i) => `<div class="band ${id === 'kin' ? 'ruby' : ['blush','','ruby',''][i%4]}" id="s-${id}">${READ_OPEN.includes(id) ? `<h2>${ttl(id)}</h2>` : `<details class="fold"><summary><h2>${ttl(id)}</h2></summary>`}${n===null?body:`<div class="pic ${i%2?'flip':''}"><div>${body}</div>${art(n)}</div>`}${id === 'whole' || (id === 'mate' && ageOf(person()) < 18) ? '' : aiBox(`data-deep="${ttl(id)}"`,U.deep)}${READ_OPEN.includes(id) ? '' : '</details>'}</div>`).join('');
   faceNow = duoNow = purNow = null; faceTo(liveSel); duoTo(heartSel); moonPose('pus', [0, 0, -8, 1, 20, -6]); purTo(purseSel); kinNow = null; kinTo(kinSel);
 }
 
@@ -704,13 +714,22 @@ function karmaAsk(b) {
 
 /* города: астрокартография */
 let geoTheme = 'luck', geoZoom = 1, geoBig = null, geoSt = null, geoHits = [], geoPick = null, pan = null, panned = false;
-const geoNow = () => { if (!geoSt) { const B = acgBodies(C); geoSt = {B, dots: geoBig && geoTheme !== 'all' ? acgCities(B, geoBig, geoTheme) : []}; } return geoSt; };
+let geoReg = null, geoCc = '';
+/* часть света по месту рождения; лучшие города темы в ней, а если их нет, то во всём мире */
+const homeReg = () => { const p = person(); let r = 'eu', d = 1e9; for (const c of HUBS) { const x = Math.hypot(c.lat-p.lat, wrap(c.lon-p.lon)*cosd(p.lat)); if (x < d) { d = x; r = c.reg; } } return r; };
+const geoDots = B => { if (geoTheme === 'all') return {dots:[], far:false}; const reg = geoReg || homeReg(), l = reg === 'all' ? [] : acgCities(B, HUBS.filter(c => c.reg === reg), geoTheme, 1.5); return l.length ? {dots:l, far:false} : {dots:acgCities(B, HUBS, geoTheme), far:reg !== 'all'}; };
+const geoNow = () => { if (!geoSt) { const B = acgBodies(C); geoSt = {B, ...geoDots(B)}; } return geoSt; };
+/* проверка страны: какие темы усиливает каждый её город */
+function ccRes() {
+  const X = GEOX[lang], G = GEOTXT[lang], box = $('gcres'); if (!box) return; if (!geoCc) { box.innerHTML = ''; return; }
+  box.innerHTML = `<div class="gcities">${HUBS.map((c, i) => [c, i]).filter(x => x[0].cc === geoCc).map(([c, i]) => { const near = acgNear(geoNow().B, c.lat, c.lon, 700), of = n => Object.keys(ACG_THEME).filter(t => ACG_THEME[t][n.k]?.[n.ang] >= .5), th = [...new Set(near.flatMap(of))], good = th.filter(t => t !== 'hard'); return `<button data-pp="gh:${i}"><b>${nmC(c)}</b>${good.length ? `<span>${X.good}${good.map(t => low1(G.theme[t])).join(', ')}</span>` : ''}${near.length ? near.slice(0, 2).map(n => `<p>${of(n).includes('hard') ? `<b class="hl">${X.hard}.</b> ` : ''}${G.txt[n.k][n.ang]}</p><small>${lineName(n.k, n.ang)}, ${kmT(n.km)}, ${force(n.km)}</small>`).join('') : `<p>${X.calm}</p>`}</button>`; }).join('')}</div>`;
+}
 const zoomBtns = () => document.querySelectorAll('[data-zoom]').forEach(b => { b.disabled = b.dataset.zoom > 0 ? geoZoom > 5.99 : geoZoom < 1.01; });
 /* нажатие на любое место карты: ближайший крупный город */
 const TAP = {ru:'Нажми на линию, звезду или любое место: откроется ближайший крупный город. Карту можно увеличить и двигать.', ro:'Apasă pe o linie, pe o stea sau oriunde pe hartă: se deschide cel mai apropiat oraș mare. Harta poate fi mărită și mișcată.', en:'Tap a line, a star or anywhere on the map to open the nearest big city. You can zoom and move the map.'};
 function mapTap(e, svg) {
-  if (!geoBig) return; const r = svg.getBoundingClientRect(), lon = (e.clientX-r.left)/r.width*360-180, lat = 80-(e.clientY-r.top)/r.height*140; let best = 0, bd = 1e9;
-  geoBig.forEach((c, i) => { const d = Math.hypot(c.lat-lat, wrap(c.lon-lon)*cosd(lat)); if (d < bd) { bd = d; best = i; } });
+  const L = geoBig || HUBS, r = svg.getBoundingClientRect(), lon = (e.clientX-r.left)/r.width*360-180, lat = 80-(e.clientY-r.top)/r.height*140; let best = 0, bd = 1e9;
+  L.forEach((c, i) => { const d = Math.hypot(c.lat-lat, wrap(c.lon-lon)*cosd(lat)); if (d < bd) { bd = d; best = i; } });
   const x = e.clientX, y = e.clientY; showPop('gc:'+best, {isConnected:true, getBoundingClientRect:() => new DOMRect(x, y, 0, 0)});
 }
 /* увеличенную карту можно тянуть мышью */
@@ -735,14 +754,18 @@ function geoSvg(B, dots) {
 function mapView() {
   const G = GEOTXT[lang]; geoSt = null; if (!person()) { $('geo').innerHTML = need(); return; }
   if (!C.known) { $('geo').innerHTML = `<div class="band velvet"><div class="panel wide"><div class="pic"><div><h1>${G.h}</h1><p>${G.p}</p><p><b>${G.notime}</b></p><button class="main" data-go="#chart" data-fix="1">${U.edit}</button></div>${art(21)}</div></div></div>`; return; }
-  const B = acgBodies(C); if (!geoBig) PLACES.first().then(() => { geoBig = PLACES.top(1500); if (location.hash === '#map') mapView(); }).catch(() => { const l = $('geolist'); if (l) l.textContent = G.fail; });
-  const dots = geoBig && geoTheme !== 'all' ? acgCities(B, geoBig, geoTheme) : []; geoSt = {B, dots};
+  const B = acgBodies(C); if (!geoBig) PLACES.first().then(() => { geoBig = PLACES.top(1500); }).catch(() => {});
+  const X = GEOX[lang], {dots, far} = geoDots(B), reg = geoReg || homeReg(); geoSt = {B, dots, far};
+  const ccs = [...new Set(HUBS.map(c => c.cc))].map(c => [c, country(c)]).sort((a, b) => a[1].localeCompare(b[1], U.loc));
   $('geo').innerHTML = `<div class="band velvet"><div class="panel wide"><h1>${G.h}</h1><p>${G.p}</p></div></div>
   <div class="band"><div class="scroll themes">${Object.keys(G.theme).map(t => `<button class="${t === geoTheme ? '' : 'quiet'}" data-gtheme="${t}" aria-pressed="${t === geoTheme}">${G.theme[t]}</button>`).join('')}</div><div class="mapbox" id="mapbox"><div style="width:${geoZoom*100}%">${geoSvg(B, dots)}</div></div><div class="row"><button class="quiet" data-zoom="1">${G.zoom}</button><button class="quiet" data-zoom="-1">${G.unzoom}</button><span class="why">${TAP[lang]} ${G.legend}</span></div></div>
-  ${geoTheme === 'all' ? '' : `<div class="band blush"><h2>${G.lead[geoTheme]}</h2><div id="geolist">${!geoBig ? `<p>${G.load}</p>` : dots.length ? `<div class="gcities">${dots.map((r, n) => `<button data-pp="g:${n}"><b>${nmC(r.c)}</b><span>${esc(country(r.c.cc))}</span><small>${r.why.slice(0, 2).map(w => `${lineName(w.k, w.ang)}, ${kmT(w.km)}`).join('<br>')}</small></button>`).join('')}</div>` : `<p>${G.none}</p>`}</div></div>`}
+  ${geoTheme === 'all' ? '' : `<div class="band blush"><h2>${G.lead[geoTheme]}</h2><p>${X.p}</p><div class="scroll themes regs" role="group" aria-label="${X.regL}">${Object.keys(X.reg).map(t => `<button class="${t === reg ? '' : 'quiet'}" data-greg="${t}" aria-pressed="${t === reg}">${X.reg[t]}</button>`).join('')}</div>${far && dots.length ? `<p><b>${X.none}</b></p>` : ''}<div id="geolist">${dots.length ? `<div class="gcities">${dots.map((r, n) => { const w = r.why.slice().sort((a, b) => a.km-b.km)[0]; return `<button data-pp="g:${n}"><b>${nmC(r.c)}</b><span>${esc(country(r.c.cc))}</span><p>${G.txt[w.k][w.ang]}</p><small>${lineName(w.k, w.ang)}, ${kmT(w.km)}, ${force(w.km)}</small>${geoTheme !== 'hard' && r.bad.length ? `<p><b class="hl">${X.bad}${NAMES[r.bad[0].k]}.</b> ${G.txt[r.bad[0].k][r.bad[0].ang]}</p>` : ''}</button>`; }).join('')}</div>` : `<p>${G.none}</p>`}</div>
+  <details class="whyd"><summary>${X.whyh}</summary><ul class="list">${X.why.map(t => `<li>${t}</li>`).join('')}</ul><p>${X.honest}</p></details></div>`}
+  <div class="band"><h2>${X.ctry}</h2><p>${X.ctryp}</p><label for="gcc">${X.pick}</label><select id="gcc"><option value="">${X.pick}</option>${ccs.map(([c, n]) => `<option value="${c}" ${c === geoCc ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><div id="gcres" aria-live="polite"></div></div>
   <div class="band ruby"><h2>${G.check}</h2><p>${G.checkp}</p><label for="gq">${G.ph}</label><div class="combo"><input id="gq" autocomplete="off" value="${geoPick ? nmC(geoPick) : ''}"><div id="gqlist" hidden></div></div><div id="gres"></div></div>
   <div class="band blush"><p>${G.note}</p>${aiBox('data-geo="1"', G.ai)}</div>`;
   const mb = $('mapbox'), fx = geoPick || dots[0]?.c || person(); mb.scrollLeft = mx(fx.lon)/1080*mb.scrollWidth-mb.clientWidth/2; mb.scrollTop = my(fx.lat)/420*mb.scrollHeight-mb.clientHeight/2; zoomBtns();
+  $('gcc').onchange = e => { geoCc = e.target.value; ccRes(); }; ccRes();
   const q = $('gq'), more = () => { PLACES.load(() => { if ($('gq') === document.activeElement) geoType(); }).catch(() => {}); }; q.oninput = () => { if (!PLACES.all()) more(); geoType(); }; q.onfocus = more; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (!geoHits.length || $('gqlist').hidden) geoType(); geoChoose(geoHits[0]); } else if (e.key === 'Escape') $('gqlist').hidden = true; }; pickable($('gqlist'), '[data-gq]', b => geoChoose(geoHits[+b.dataset.gq])); geoRes();
 }
 /* выбор строки: по отпусканию кнопки или пальца, а обычный клик остаётся запасным путём */
@@ -801,6 +824,13 @@ document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') coo
 const RISE = '.trait,.fine>div,.role,.deck>div,.kz,.gcities>*,.dict>div,.three>div,.pic>.art,.cols>div', riseIO = new IntersectionObserver(l => { let n = 0; l.forEach(x => { if (!x.isIntersecting) return; riseIO.unobserve(x.target); x.target.style.setProperty('--d', Math.min(n++, 5)*70+'ms'); x.target.classList.add('up3'); }); });
 const riseAll = v => { if (!calm()) $('v-'+v).querySelectorAll(RISE).forEach(x => { if (!x.dataset.r) { x.dataset.r = 1; riseIO.observe(x); } }); };
 
+/* когда придёт признание */
+function fameView() {
+  const X = FAME[lang], {now, rows} = fameYears(C, new Date()), my = d => fmt(d, {month:'long', year:'numeric'}).replace(/\s?г\.$/, ''), next = rows.filter(r => r.age >= now), top = Math.max(0, ...next.map(r => r.s.length)), best = next.filter(r => r.s.length === top);
+  return `<h2>${X.h}</h2><p>${X.p}</p><p class="big">${top > 1 ? X.best(best.map(r => X.age(r.age)).join(', '), top) : X.flat}</p>${C.known ? '' : `<p>${X.notime}</p>`}<div class="cusps">${rows.map(r => `<details class="cusp" ${r === best[0] && top > 1 ? 'open' : ''}><summary><span class="ic">${r.age}</span><span><b>${r.s.map(([k]) => X.s[k][0]).join(' + ')}</b><small>${r.age < now ? X.was : r.age === now ? X.now : X.soon}: ${my(r.from)} – ${my(r.to)}</small></span></summary><div>${r.s.map(([k, t]) => `<p><b>${X.s[k][0]}${t.length ? `, ${[...new Set(t.map(my))].join('; ')}` : ''}.</b> ${X.s[k][1]}</p><p class="src">${X.s[k][2]}</p>`).join('')}</div></details>`).join('')}</div>
+  <h3 class="gap">${X.fromh}</h3><ul class="list">${X.from.map(t => `<li>${t}</li>`).join('')}</ul>`;
+}
+
 /* периоды */
 let yearM = [];
 function timeView() {
@@ -809,7 +839,7 @@ function timeView() {
   const X = EASY[lang], [, bm, bd] = person().date.split('-').map(Number), nb = new Date(now.getFullYear(), bm-1, bd); if (nb <= now) nb.setFullYear(now.getFullYear()+1); yearM = yearMonths(tr, now);
   const row = t => `<li><div class="tend"><b>${U.trt(NAMES[t.tr],TR[t.tr][0],TR_ON[t.k])}</b></div><div class="tl"><i class="${soft(t)?'soft':t.asp==='conj'?'':'hard'}" style="left:${Math.min(98,t.start/3.65)}%;width:${Math.max(1.5,Math.min(100,(t.end-t.start)/3.65))}%"></i></div>${TR[t.tr][1]}. ${TR_TIP[t.tr][soft(t)?0:1]}<span class="why">${U.trw(U.asp[t.asp],NAMES[t.k],t.start===0,fmt(t.d0,DM),t.end>=365,fmt(t.d1,DM),fmt(t.dp,DM))}</span></li>`;
   const mon = Array.from({length:5},(_,i)=>{const d=new Date(now);d.setDate(d.getDate()+i*91);return `<span>${fmt(d,{month:'short',year:'2-digit'})}</span>`;}).join('');
-  $('time-out').innerHTML = `<div class="band" id="life">${lifeView()}</div><div class="band velvet hero"><div><div class="big">${pr.age}</div><h1>${PROF[pr.house-1].replace(/\.$/,'')}</h1></div><div class="panel"><div class="easy"><p>${X.year(HOUSE[pr.house-1], fmt(nb, DM))}</p><ul class="y3">${[-1,0,1].filter(i => pr.age+i >= 0).map(i => `<li${i ? '' : ' class="on"'}><small>${X.three[i+1]}</small>${up1(HOUSE[(pr.house+11+i)%12])}</li>`).join('')}</ul></div><div class="fullonly"><p>${U.prof_p(pr.house, pr.ruler&&SIGNS[pr.sign], pr.ruler&&NAMES[pr.ruler], pr.ruler&&signLine(pr.ruler))}</p><p class="why">${U.prof_n}</p></div>${modeBox()}</div></div>
+  $('time-out').innerHTML = `<div class="band" id="life">${lifeView()}</div><div class="band ruby" id="fame">${fameView()}</div><div class="band velvet hero"><div><div class="big">${pr.age}</div><h1>${PROF[pr.house-1].replace(/\.$/,'')}</h1></div><div class="panel"><div class="easy"><p>${X.year(HOUSE[pr.house-1], fmt(nb, DM))}</p><ul class="y3">${[-1,0,1].filter(i => pr.age+i >= 0).map(i => `<li${i ? '' : ' class="on"'}><small>${X.three[i+1]}</small>${up1(HOUSE[(pr.house+11+i)%12])}</li>`).join('')}</ul></div><div class="fullonly"><p>${U.prof_p(pr.house, pr.ruler&&SIGNS[pr.sign], pr.ruler&&NAMES[pr.ruler], pr.ruler&&signLine(pr.ruler))}</p><p class="why">${U.prof_n}</p></div>${modeBox()}</div></div>
   <div class="band blush"><h2 class="easy">${act.length?U.now:X.calm}</h2><h2 class="fullonly">${act.length?U.now:U.now0}</h2><ul class="list easy">${act.map(easyRow).join('')}</ul><ul class="list fullonly">${act.map(row).join('')}</ul></div><div class="band easy"><h2>${X.weather}</h2><p>${X.weatherp}</p><div id="wx">${weather(yearM)}</div></div><div class="band"><div class="fullonly"><h2>${U.next}</h2><p>${U.next_p}</p><div class="months">${mon}</div><ul class="list">${tr.filter(t=>t.start>0).map(row).join('')}</ul></div>${aiBox(`data-deep="${U.yeart}"`,U.yearai)}</div>`;
 }
 
@@ -1046,7 +1076,7 @@ const fill = p => { $('name').value = p?.name||''; $('date').value = p?.date||''
 function switchPerson() { geoPick = null; elSel = skySel = lifeSel = orbSel = kZone = null; kStep = monSel = 0; busy?.abort(); spread = null; allRoles = false; sel = 'sun'; recalc(); render(); }
 document.addEventListener('click', e => {
   /* сайт вокруг может ставить свои data-… на html и body: это не кнопки */
-  let b = e.target.closest('[data-go],[data-act],[data-person],[data-sys],[data-row],[data-deep],[data-spread],[data-q],[data-sec],[data-lang],[data-vote],[data-route],[data-all],[data-career],[data-pair-add],[data-rel],[data-duo],[data-pp],[data-gtheme],[data-zoom],[data-gq],[data-geo],[data-wz],[data-wd],[data-karma],[data-del],[data-about],[data-flip],[data-solar],[data-exp],[data-mode],[data-tour],[data-el],[data-skp],[data-mk],[data-turn],[data-own],[data-today],[data-day],[data-shift],[data-cal],[data-life],[data-lifego],[data-lifeai],[data-orb],[data-live],[data-heart],[data-purse],[data-kin],[data-mday],[data-kstep],[data-kzone],[data-mon]'); if (b === document.documentElement || b === document.body) b = null; if (panned) { panned = false; return; } if (!b) { const m = e.target.closest('#mapbox svg'); if (m) mapTap(e, m); return; } const d = b.dataset;
+  let b = e.target.closest('[data-go],[data-act],[data-person],[data-sys],[data-row],[data-deep],[data-spread],[data-q],[data-sec],[data-lang],[data-vote],[data-route],[data-all],[data-career],[data-pair-add],[data-rel],[data-duo],[data-pp],[data-gtheme],[data-greg],[data-zoom],[data-gq],[data-geo],[data-wz],[data-wd],[data-karma],[data-del],[data-about],[data-flip],[data-solar],[data-exp],[data-mode],[data-tour],[data-el],[data-skp],[data-mk],[data-turn],[data-own],[data-today],[data-day],[data-shift],[data-cal],[data-life],[data-lifego],[data-lifeai],[data-orb],[data-live],[data-heart],[data-purse],[data-kin],[data-mday],[data-kstep],[data-kzone],[data-mon]'); if (b === document.documentElement || b === document.body) b = null; if (panned) { panned = false; return; } if (!b) { const m = e.target.closest('#mapbox svg'); if (m) mapTap(e, m); return; } const d = b.dataset;
   if (d.go) { location.hash = d.go; if (d.fix) setTimeout(() => { editing = cur; fill(person()); chartView(); $('time').focus(); }, 60); }
   else if (d.del) {
     if (d.del === '1') { d.del = '2'; b.textContent = WX[lang].del2; setTimeout(() => { if (b.isConnected) { b.dataset.del = '1'; b.textContent = WX[lang].del; } }, 4000); return; }
@@ -1054,13 +1084,14 @@ document.addEventListener('click', e => {
     try { Object.keys(localStorage).filter(k => ['day','votes','route','week','chat','asked','solar','moon'].some(x => k === `rouge:${x}:${id}`) || (k.startsWith('rouge:rel:') && k.slice(10).split('-').includes(id))).forEach(k => localStorage.removeItem(k)); } catch {}
     editing = null; fill(null); switchPerson(); scrollTo(0,0);
   }
+  else if (d.greg) { geoReg = d.greg; const y = scrollY; mapView(); scrollTo(0, y); document.querySelector(`[data-greg=${geoReg}]`).focus({preventScroll:true}); }
   else if (d.gtheme) { geoTheme = d.gtheme; mapView(); document.querySelector(`[data-gtheme=${geoTheme}]`).focus({preventScroll:true}); }
   else if (d.zoom) { const m = $('mapbox'), cx = (m.scrollLeft+m.clientWidth/2)/m.scrollWidth, cy = (m.scrollTop+m.clientHeight/2)/m.scrollHeight; geoZoom = Math.max(1, Math.min(6, geoZoom*(d.zoom > 0 ? 1.6 : 1/1.6))); m.firstElementChild.style.width = geoZoom*100+'%'; m.scrollLeft = cx*m.scrollWidth-m.clientWidth/2; m.scrollTop = cy*m.scrollHeight-m.clientHeight/2; zoomBtns(); }
   else if (d.wz) { const w = weekGet(); w.z = d.wz; weekPut(w); karmaWeek(); }
   else if (d.wd) { const w = weekGet(), i = +d.wd; w.days = w.days.includes(i) ? w.days.filter(x => x !== i) : [...w.days, i]; weekPut(w); karmaWeek(); document.querySelector(`[data-wd="${i}"]`).focus({preventScroll:true}); }
   else if (d.karma) karmaAsk(b);
   else if (d.gq) geoChoose(geoHits[+d.gq]);
-  else if (d.geo) { const L = Object.keys(ACG_THEME).map(t => `${GEOTXT[lang].theme[t]}: ${acgCities(geoNow().B, geoBig || [], t).map(x => `${x.c.names[lang]} (${x.why.map(w => `${NAMES[w.k]} ${w.ang.toUpperCase()} ${Math.round(w.km)} км`).join(', ')})`).join('; ')}`).join('\n'); askClaude(`Астрокартография. Города по темам, расстояния посчитаны точно, новых линий и городов не придумывай:\n${L}\nНапиши 5–6 абзацев: какие 3–4 города важнее всего и почему, для чего каждый подходит (жить, учиться, съездить), какой город обойти или ехать туда с пониманием, как это связано с натальной картой. Скажи честно, что это традиция без доказательств и что решение о переезде принимают по работе, документам, безопасности и людям.`, b.nextElementSibling, b); }
+  else if (d.geo) { const L = Object.keys(ACG_THEME).map(t => `${GEOTXT[lang].theme[t]}: ${acgCities(geoNow().B, HUBS, t).map(x => `${x.c.names[lang]} (${x.why.map(w => `${NAMES[w.k]} ${w.ang.toUpperCase()} ${Math.round(w.km)} км`).join(', ')})`).join('; ')}`).join('\n'); askClaude(`Астрокартография. Города по темам, расстояния посчитаны точно, новых линий и городов не придумывай:\n${L}\nНапиши 5–6 абзацев: какие 3–4 города важнее всего и почему, для чего каждый подходит (жить, учиться, съездить), какой город обойти или ехать туда с пониманием, как это связано с натальной картой. Скажи честно, что это традиция без доказательств и что решение о переезде принимают по работе, документам, безопасности и людям.`, b.nextElementSibling, b); }
   else if (d.pairAdd) { pairAdd = true; editing = people.length ? -1 : null; fill(null); location.hash = '#chart'; setTimeout(() => $('name').focus(), 60); }
   else if (d.pp) showPop(d.pp, b);
   else if (d.rel) { save('rel:'+[...duo].sort().join('-'), d.rel); pairView(); }

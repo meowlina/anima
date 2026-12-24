@@ -14,13 +14,13 @@ const ACG_THEME = {
   work:{sun:{mc:1,asc:.6},jupiter:{mc:1},mercury:{mc:.8,asc:.5},venus:{mc:.8},mars:{mc:.6},saturn:{mc:.4}},
   home:{moon:{ic:1,asc:.5},venus:{ic:1},jupiter:{ic:1},sun:{ic:.7}},
   hard:{saturn:{asc:1,dsc:1,mc:.6,ic:1},mars:{asc:.8,dsc:1,ic:1},pluto:{asc:1,dsc:1,mc:.8,ic:1},uranus:{asc:.6,dsc:.8,ic:1},neptune:{asc:.8,dsc:.8,mc:1,ic:.8}}};
-function acgCities(bodies, cities, theme) {
+function acgCities(bodies, cities, theme, gap = 4) {
   const W = ACG_THEME[theme], H = ACG_THEME.hard, res = [];
-  for (const c of cities) { const near = acgNear(bodies, c.lat, c.lon, 700); let s = 0; const why = [];
-    for (const n of near) { const f = 1-n.km/800, w = W[n.k]?.[n.ang]; if (w) { s += w*f; why.push(n); } if (theme !== 'hard' && H[n.k]?.[n.ang] && !w) s -= .45*H[n.k][n.ang]*f; }
-    if (why.length && s > .3) res.push({c, s, why}); }
+  for (const c of cities) { const near = acgNear(bodies, c.lat, c.lon, 700); let s = 0; const why = [], bad = [];
+    for (const n of near) { const f = 1-n.km/800, w = W[n.k]?.[n.ang]; if (w) { s += w*f; why.push(n); } if (theme !== 'hard' && H[n.k]?.[n.ang] && !w) { s -= .45*H[n.k][n.ang]*f; bad.push(n); } }
+    if (why.length && s > .3) res.push({c, s, why, bad}); }
   res.sort((a, b) => b.s-a.s); const pick = [], per = {};
-  for (const r of res) { if ((per[r.c.cc]||0) >= 2 || pick.some(p => Math.hypot((p.c.lat-r.c.lat), (p.c.lon-r.c.lon)*cosd(r.c.lat)) < 4)) continue; per[r.c.cc] = (per[r.c.cc]||0)+1; pick.push(r); if (pick.length === 8) break; }
+  for (const r of res) { if ((per[r.c.cc]||0) >= 2 || pick.some(p => Math.hypot((p.c.lat-r.c.lat), (p.c.lon-r.c.lon)*cosd(r.c.lat)) < gap)) continue; per[r.c.cc] = (per[r.c.cc]||0)+1; pick.push(r); if (pick.length === 8) break; }
   return pick;
 }
 const geoMap = s => Object.fromEntries(s.trim().split('\n').map(l => { const [k, ...a] = l.split('|'); return [k, Object.fromEntries(ACG_ANG.map((x, i) => [x, a[i]]))]; }));
@@ -71,3 +71,17 @@ uranus|You want to change everything: freedom, surprise, a new image.|Sudden mee
 neptune|Inspiration and dreams, but it is easy to lose yourself.|Romance and illusions: check who is in front of you.|Creativity and image, but blurred goals.|A place for rest, sea and silence. Household matters are foggy.
 pluto|Deep personal change, strong experiences.|Relationships that transform, sometimes with a struggle for power.|Influence and high stakes.|Old family themes surface. Deep, but not easy.`)}};
 for (const l in GEOTXT) PACKS[l].U.nav.map = GEOTXT[l].nav;
+/* части света, проверка страны и объяснение, почему в других картах другие города */
+const GEOX = {
+ru:{reg:{eu:'Европа и Средиземноморье', as:'Азия', am:'Америка', af:'Африка', oc:'Австралия и Океания', all:'Весь мир'}, regL:'Где искать', p:'Здесь только города, куда люди обычно переезжают или ездят. Выбери часть света.', none:'В этой части света такие линии далеко от городов. Вот лучшие места во всём мире.', bad:'Рядом и трудная линия: ',
+ ctry:'Проверь страну', ctryp:'Например, Португалию или Марокко. Увидишь, какие темы усиливает каждый город.', pick:'Выбери страну', calm:'Сильных линий рядом нет. Место спокойное и нейтральное.', good:'Помогает: ', hard:'Труднее', 
+ whyh:'Почему на другом сайте были другие города', why:['Линия тянется через весь мир. Один сервис покажет на ней Португалию, другой Танзанию, хотя линия та же самая.','Каждый сервис сам решает, что считать удачей: только Юпитер и Венеру или ещё Солнце и Луну, и на каком расстоянии линия ещё действует.','Время рождения очень важно. Разница в 4 минуты сдвигает линии примерно на 100 километров, а час сдвигает их больше чем на тысячу.','Сверь дату, время и город рождения там и здесь. Если они одинаковые, линии должны почти совпасть, а отличаться будут только советы.'],
+ honest:'Счастье в городе создают люди, работа и то, как тебе там живётся. Карта подсказывает, куда присмотреться, но не обещает.'},
+ro:{reg:{eu:'Europa și Mediterana', as:'Asia', am:'America', af:'Africa', oc:'Australia și Oceania', all:'Toată lumea'}, regL:'Unde căutăm', p:'Aici sunt doar orașe în care oamenii se mută sau călătoresc de obicei. Alege o parte a lumii.', none:'În această parte a lumii astfel de linii sunt departe de orașe. Iată cele mai bune locuri din toată lumea.', bad:'Aproape e și o linie grea: ',
+ ctry:'Verifică o țară', ctryp:'De exemplu, Portugalia sau Maroc. Vei vedea ce teme întărește fiecare oraș.', pick:'Alege țara', calm:'Nu sunt linii puternice în apropiere. Un loc liniștit și neutru.', good:'Ajută la: ', hard:'Mai greu',
+ whyh:'De ce pe alt site erau alte orașe', why:['O linie trece prin toată lumea. Un site îți arată pe ea Portugalia, altul Tanzania, deși linia e aceeași.','Fiecare site decide singur ce înseamnă noroc: doar Jupiter și Venus sau și Soarele și Luna, și până la ce distanță mai contează linia.','Ora nașterii e foarte importantă. O diferență de 4 minute mută liniile cu aproximativ 100 de kilometri, iar o oră le mută cu peste o mie.','Compară data, ora și orașul nașterii acolo și aici. Dacă sunt la fel, liniile ar trebui să fie aproape identice, iar diferite vor fi doar sfaturile.'],
+ honest:'Fericirea într-un oraș o fac oamenii, munca și felul în care trăiești acolo. Harta îți arată unde să te uiți, dar nu promite.'},
+en:{reg:{eu:'Europe and the Mediterranean', as:'Asia', am:'The Americas', af:'Africa', oc:'Australia and Oceania', all:'Whole world'}, regL:'Where to look', p:'Only cities people usually move to or visit are listed here. Choose a part of the world.', none:'In this part of the world such lines are far from cities. Here are the best places worldwide.', bad:'A hard line is close too: ',
+ ctry:'Check a country', ctryp:'For example Portugal or Morocco. You will see which themes each city makes stronger.', pick:'Choose a country', calm:'No strong lines nearby. A calm, neutral place.', good:'Helps with: ', hard:'Harder',
+ whyh:'Why another site showed other cities', why:['A line runs across the whole world. One service shows Portugal on it, another shows Tanzania, though the line is the same.','Each service decides for itself what counts as luck: only Jupiter and Venus, or the Sun and Moon too, and how far away a line still works.','Birth time matters a lot. A difference of 4 minutes moves the lines by about 100 kilometres, and an hour moves them by more than a thousand.','Compare the date, time and city of birth there and here. If they match, the lines should be almost the same and only the advice will differ.'],
+ honest:'Happiness in a city comes from people, work and how you live there. The map suggests where to look, but it does not promise.'}};
