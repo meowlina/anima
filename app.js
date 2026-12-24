@@ -1146,9 +1146,16 @@ function render() {
   if (pairAdd && location.hash !== '#chart') { pairAdd = false; editing = null; }
   const v = V[location.hash.slice(1)] ? location.hash.slice(1) : 'chart'; for (const k in V) $('v-'+k).hidden = k !== v;
   document.querySelectorAll('header nav a').forEach(a => { if (a.hash === '#'+v) { a.setAttribute('aria-current','page'); const n = a.parentElement; n.scrollLeft = a.offsetLeft-n.offsetLeft-n.clientWidth/2+a.offsetWidth/2; } else a.removeAttribute('aria-current'); });
-  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang)); V[v](); chatPlace(); riseAll(v);
+  langDraw(); V[v](); chatPlace(); riseAll(v);
 }
 addEventListener('hashchange', () => { render(); scrollTo(0,0); });
+/* выбор языка: кнопка с глобусом и список */
+const LANG_LIST = {ru:'Русский', ro:'Română', en:'English'};
+const langOpen = on => { $('langm').hidden = !on; $('langb').setAttribute('aria-expanded', on); };
+function langDraw() { $('langb').querySelector('span').textContent = lang.toUpperCase(); $('langm').innerHTML = Object.keys(LANG_LIST).map(l => `<button type="button" data-lang="${l}" lang="${l}" aria-pressed="${l === lang}">${LANG_LIST[l]}</button>`).join(''); }
+$('langb').addEventListener('click', () => langOpen($('langm').hidden));
+document.addEventListener('click', e => { if (!e.target.closest('#langb')) langOpen(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('langm').hidden) { langOpen(false); $('langb').focus(); } });
 setLang(load('lang', 'ru')); setMode(mode); recalc(); render(); intro();
 const gotClaude = s => { sample = s || null; asked = true; document.querySelectorAll('.ai').forEach(x => x.hidden = !s); chatDraw(); };
 if (window.claude?.use) claude.use('sample').then(gotClaude).catch(() => gotClaude(null)); else gotClaude(null);
