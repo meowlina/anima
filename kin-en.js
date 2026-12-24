@@ -1,5 +1,5 @@
-KIN.en = {nav:'You and family', p:'Family stays with us even when we are far away. Tap the scenes and see what you carry from home and what you build your own way.', note:'Families differ, and the chart shows how you perceive them, not what the people were really like. If something painful is tied to your childhood, it is better to talk about it with someone you trust or with a specialist.',
- h:{child:'You as a child',mom:'Mother and warmth',dad:'Father and support',sib:'Siblings and childhood friends',table:'Family celebration',bound:'Where your boundary is',kids:'You and children',nest:'The home where you feel good'},
+KIN.en = {nav:'Family', p:'Family stays with us even when we are far away. Tap the scenes and see what you carry from home and what you build your own way.', note:'Families differ, and the chart shows how you perceive them, not what the people were really like. If something painful is tied to your childhood, it is better to talk about it with someone you trust or with a specialist.',
+ h:{child:'Childhood',mom:'Mom',dad:'Dad',sib:'Siblings',table:'Family gatherings',bound:'Boundaries',kids:'Kids',nest:'Dream home'},
  m:'Two hints for the family', mh:{say:'What is worth telling your family',rite:'A tradition that suits you'},
 child:lv(`
 Early on you want to do everything without help, you answer fast and hate waiting. Adults are never bored with you, but can hardly keep up. The child inside still wants to be free to try.

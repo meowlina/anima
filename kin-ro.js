@@ -1,5 +1,5 @@
-KIN.ro = {nav:'Tu și familia', p:'Familia rămâne cu noi chiar și când suntem departe. Apasă pe scene și vezi ce porți de acasă și ce construiești în felul tău.', note:'Familiile sunt diferite, iar harta arată cum le simți tu, nu cum au fost oamenii de fapt. Dacă de copilărie se leagă ceva greu, e mai bine să vorbești cu un om în care ai încredere sau cu un specialist.',
- h:{child:'Tu în copilărie',mom:'Mama și căldura',dad:'Tata și sprijinul',sib:'Frați, surori și prieteni din copilărie',table:'Sărbătoarea în familie',bound:'Unde e limita ta',kids:'Tu și copiii',nest:'Casa în care ți-e bine'},
+KIN.ro = {nav:'Familie', p:'Familia rămâne cu noi chiar și când suntem departe. Apasă pe scene și vezi ce porți de acasă și ce construiești în felul tău.', note:'Familiile sunt diferite, iar harta arată cum le simți tu, nu cum au fost oamenii de fapt. Dacă de copilărie se leagă ceva greu, e mai bine să vorbești cu un om în care ai încredere sau cu un specialist.',
+ h:{child:'Copilărie',mom:'Mama',dad:'Tata',sib:'Frați și surori',table:'Sărbători în familie',bound:'Limite',kids:'Copii',nest:'Casa ideală'},
  m:'Două indicii pentru familie', mh:{say:'Ce merită să le spui alor tăi',rite:'O tradiție care ți se potrivește'},
 child:lv(`
 Vrei devreme să faci totul fără ajutor, răspunzi repede și nu-ți place să aștepți. Adulții nu se plictisesc cu tine, dar greu țin pasul. Copilul din tine vrea și azi să fie lăsat să încerce.

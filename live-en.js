@@ -1,6 +1,6 @@
-LIVE.en = {nav:'You in real life', p:'Here character shows in action: how you grieve, get angry, argue, fall in love and rest. Read it and see whether you recognise yourself.', no:'To learn how strangers see you, the birth time is needed.',
- h:{sad:'When you are sad',angry:'When you are angry',argue:'When you argue',love:'When you fall in love',new:'Among strangers',tired:'When your strength runs out',duty:'When you must answer for everything',joy:'When you feel good'},
- m:'A guide to you', mp:'Show this to the people near you. Sometimes it is easier to let them read than to explain.', mh:{yes:'How to support me',not:'What not to do with me',like:'How to show me love'},
+LIVE.en = {nav:'Real life', p:'Here character shows in action: how you grieve, get angry, argue, fall in love and rest. Read it and see whether you recognise yourself.', no:'To learn how strangers see you, the birth time is needed.',
+ h:{sad:'Sadness',angry:'Anger',argue:'Arguments',love:'Falling in love',new:'Meeting people',tired:'Running on empty',duty:'Responsibility',joy:'Joy'},
+ m:'How to treat me', mp:'Show this to the people near you. Sometimes it is easier to let them read than to explain.', mh:{yes:'How to support me',not:'What not to do with me',like:'How to show me love'},
 sad:lv(`
 Your sadness quickly turns into irritation, and people think you are angry. In fact you are hurt. Movement helps: go out, walk, do something with your hands. In an hour you already see a way out.
 You fall silent and look for comfort: food, a blanket, a familiar film. Talking gets in the way at first, but a silent presence heals. Sadness leaves slowly, and there is no use in rushing it.

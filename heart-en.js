@@ -1,5 +1,5 @@
-HEART.en = {nav:'You in love', p:'The whole story of love, from the first glance to long years together. Tap the scenes and see what is happening with you at that moment.',
- h:{flirt:'How you charm people',date:'Your ideal date',daily:'When you live together',jeal:'When you are jealous',peace:'How you make up',fear:'What you fear in love',part:'When you break up',last:'What will keep your love'},
+HEART.en = {nav:'Love', p:'The whole story of love, from the first glance to long years together. Tap the scenes and see what is happening with you at that moment.',
+ h:{flirt:'Flirting',date:'Ideal date',daily:'Living together',jeal:'Jealousy',peace:'Making up',fear:'Fears',part:'Breakups',last:'What makes it last'},
  m:'Two hints for the heart', mh:{say:'Words you need to hear',ask:'A question worth asking yourself'},
 flirt:lv(`
 You flirt boldly: a look, a joke, a challenge. People are drawn to the fact that near you everything happens now, not someday. If there is no answer at once, give the person a day; they may simply not keep up with you.

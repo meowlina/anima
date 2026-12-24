@@ -1,5 +1,5 @@
-PURSE.en = {nav:'You and money', p:'Everyone has their own relationship with money. Tap a situation and the money jar will show how it goes for you.', note:'This is about character and habits, not financial advice. Make important money decisions by the numbers and with a specialist.',
- h:{earn:'How money comes to you',spend:'What you spend on',save:'How you save',want:'When you want to buy now',low:'When money is short',ask:'How to ask for more',luck:'Where you are lucky',share:'Money and loved ones'},
+PURSE.en = {nav:'Money', p:'Everyone has their own relationship with money. Tap a situation and the money jar will show how it goes for you.', note:'This is about character and habits, not financial advice. Make important money decisions by the numbers and with a specialist.',
+ h:{earn:'How you earn',spend:'Spending',save:'Saving',want:'Impulse buys',low:'Tight times',ask:'Asking for more',luck:'Luck',share:'Sharing'},
  m:'Two helpers for your wallet', mh:{rule:'Your rule',week:'Try it this week'},
 earn:lv(`
 Money comes when you take the first step: offer, take on, put yourself forward. Waiting long for someone else’s decision dims your income. You are paid best for speed and courage.

@@ -1,5 +1,5 @@
-PURSE.ro = {nav:'Tu și banii', p:'Fiecare are relația lui cu banii. Apasă pe situații și pușculița îți arată cum se întâmplă la tine.', note:'Aici e vorba de caracter și obiceiuri, nu de un sfat financiar. Deciziile importante despre bani ia-le pe baza cifrelor și cu un specialist.',
- h:{earn:'Cum vin banii la tine',spend:'Pe ce cheltuiești',save:'Cum economisești',want:'Când vrei să cumperi acum',low:'Când banii sunt puțini',ask:'Cum să ceri mai mult',luck:'Unde ai noroc',share:'Banii și cei apropiați'},
+PURSE.ro = {nav:'Bani', p:'Fiecare are relația lui cu banii. Apasă pe situații și pușculița îți arată cum se întâmplă la tine.', note:'Aici e vorba de caracter și obiceiuri, nu de un sfat financiar. Deciziile importante despre bani ia-le pe baza cifrelor și cu un specialist.',
+ h:{earn:'Cum câștigi bani',spend:'Cheltuieli',save:'Economii',want:'Cumpărături din impuls',low:'Vremuri grele',ask:'Cum ceri mai mult',luck:'Noroc',share:'Bani și cei dragi'},
  m:'Două ajutoare pentru portofel', mh:{rule:'Regula ta',week:'Încearcă săptămâna aceasta'},
 earn:lv(`
 Banii vin când faci primul pas: propui, te apuci, îți asumi. Așteptarea lungă a deciziei altcuiva îți stinge venitul. Cel mai bine câștigi din viteză și curaj.

@@ -1,6 +1,6 @@
 /* stratul detaliat: cuspide, trăsături din combinații, detalii mici. Română */
 DEEP.ro = {
-char:'Caracterul viu', cusp:'Cuspidele: douăsprezece uși', fine:'Detalii mici',
+char:'Caracter', cusp:'Cuspide', fine:'Detalii',
 char_p:'O singură planetă nu hotărăște nimic. Aici sunt trăsăturile care se văd în mai multe locuri din hartă deodată. Cu cât sunt mai multe potriviri, cu atât trăsătura se vede mai bine în viață.',
 cusp_p:'Cuspida este pragul casei. Semnul de pe prag arată cum intri în acea parte a vieții, iar stăpânul semnului îți spune unde să cauți cheia.',
 cusp0:'Pentru cuspide e nevoie de ora exactă a nașterii. Adaug-o și se vor deschide toate cele douăsprezece case.',

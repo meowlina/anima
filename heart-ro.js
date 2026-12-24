@@ -1,5 +1,5 @@
-HEART.ro = {nav:'Tu, în iubire', p:'Toată povestea iubirii, de la prima privire până la anii lungi împreună. Apasă pe scene și vezi ce se întâmplă cu tine în acel moment.',
- h:{flirt:'Cum cucerești',date:'Întâlnirea ta ideală',daily:'Când locuiți împreună',jeal:'Când te apucă gelozia',peace:'Cum te împaci',fear:'De ce ți-e teamă în iubire',part:'Când vă despărțiți',last:'Ce vă păstrează iubirea'},
+HEART.ro = {nav:'Dragoste', p:'Toată povestea iubirii, de la prima privire până la anii lungi împreună. Apasă pe scene și vezi ce se întâmplă cu tine în acel moment.',
+ h:{flirt:'Flirt',date:'Întâlnirea ideală',daily:'Viața în doi',jeal:'Gelozie',peace:'Împăcare',fear:'Temeri',part:'Despărțire',last:'Ce vă ține împreună'},
  m:'Două indicii pentru inimă', mh:{say:'Cuvintele pe care contează să le auzi',ask:'O întrebare pe care merită să ți-o pui'},
 flirt:lv(`
 Flirtezi cu îndrăzneală: o privire, o glumă, o provocare. Atragi pentru că lângă tine totul se întâmplă acum, nu cândva. Dacă răspunsul nu vine imediat, dă-i omului o zi, poate doar nu ține pasul cu tine.

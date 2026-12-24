@@ -1,7 +1,7 @@
 /* portretul și data nașterii. Română */
 PORT.ro = {
-h:'Portretul tău', p:'Mai întâi esențialul: caracterul, emoțiile, felul în care ești cu oamenii. Celelalte teme de mai jos se deschid la apăsare.', open:'Mai în profunzime',
-c:['Baza caracterului','Emoțiile și ce te liniștește','Prima impresie și felul tău cu oamenii','Capul și inima împreună','Cum gândești și vorbești','Cum acționezi și te enervezi','Cum iubești','De ce te temi și ce înveți'],
+h:'Portret', p:'Mai întâi esențialul: caracterul, emoțiile, felul în care ești cu oamenii. Celelalte teme de mai jos se deschid la apăsare.', open:'Mai în profunzime',
+c:['Esența ta','Emoții','Prima impresie','Minte și inimă','Gândire și vorbire','Energie și furie','Stilul tău în dragoste','Temeri și lecții'],
 noasc:'Cum te văd ceilalți arată Ascendentul, iar pentru el e nevoie de ora nașterii. Adaug-o și portretul va fi mai complet.', good:'Putere', bad:'Punct slab',
 sun:lines(`
 Ai nevoie să începi. Când ai în față o sarcină în care poți merge înainte, puterile apar de la sine, iar discuțiile lungi le consumă. Vorbești direct și aștepți același lucru. Arăți supărarea imediat și îți trece repede, de aceea te miri că cineva ține minte o ceartă după o săptămână. Cel mai greu e mijlocul: începutul a trecut, iar rezultatul încă nu se vede.
@@ -59,7 +59,7 @@ Simți adânc și exprimi cu foc. Îi aperi pe cei dragi fără să stai pe gân
 Sensibilitatea ta stă pe o temelie solidă. Înțelegi oamenii și știi să ajuți cu adevărat. Ți se acordă ușor încredere. Important e să nu aduni grijile altora peste puterile tale.
 Inima simte, iar mintea caută imediat un nume. Poți vorbi despre lucruri grele blând și precis. Uneori explicația vine în locul trăirii. Nu te grăbi să înțelegi totul din prima zi.
 Trăiești prin emoții și intuiție. Știi despre oameni lucruri pe care nu le-au spus. Dar iei ușor ce e al altora drept al tău și amâni treburile practice. Apa, somnul și un program clar te țin la suprafață.`).map(x=>x[0]),
-b:'Anul, ziua și ora nașterii', b_p:'Aici data e luată pe bucăți. Anul și ora sunt descrise după calendarul chinezesc, ziua săptămânii după planeta ei, iar numărul zilei după nuanța lui. Completează harta, nu o înlocuiește.',
+b:'Data nașterii', b_p:'Aici data e luată pe bucăți. Anul și ora sunt descrise după calendarul chinezesc, ziua săptămânii după planeta ei, iar numărul zilei după nuanța lui. Completează harta, nu o înlocuiește.',
 year:'Anul', day:'Ziua', hour:'Ora', yr:(a,e)=>`Anul: ${a}, elementul ${e}`, yrw:(y)=>`Anul chinezesc ${y}`, early:'Anul chinezesc începe în ianuarie sau februarie, așa că la data ta de naștere e încă valabil semnul anului anterior.',
 dy:(w,n)=>`${w}, ziua ${n}`, hr:(a)=>`Ora: ${a}`, hrw:(a,b)=>`Între ${a} și ${b}`, nohour:'Ora nașterii nu este indicată. Cu ea se deschid ora chinezească, Ascendentul și cele douăsprezece case.',
 shift:'Dacă ora nu e exactă', shiftp:'Ascendentul se schimbă cam la două ore. Compară ce primă impresie seamănă mai mult cu tine.', at:(t)=>`La ${t}`, mshift:(a,b)=>`În această zi Luna a fost atât ${a}, cât și ${b}, așa că ora nașterii contează și pentru emoții.`,
@@ -137,7 +137,7 @@ Conduci cu blândețe. Ai nevoie și de libertate, și de cineva aproape.
 Trăiești din emoții puternice și presimțire. Lucrurile simple te aduc pe pământ.
 Știi să trezești interesul și să povestești. Nu-ți risipi talentele.
 Faci lucruri trainice și prețuiești oamenii de nădejde. Lasă loc neașteptatului.`).map(x=>x[0]),
-m:'Cine ți se potrivește', m_p:'Acesta e portretul unui partener după harta ta. E un indiciu despre caracterul care te completează, nu o prezicere despre o persoană anume.', m18:'Această secțiune se deschide de la 18 ani.', m0:'Fără ora nașterii nu există Descendent, așa că portretul e făcut după Venus, Marte și Lună. Adaugă ora și va fi mai precis.',
+m:'Partenerul ideal', m_p:'Acesta e portretul unui partener după harta ta. E un indiciu despre caracterul care te completează, nu o prezicere despre o persoană anume.', m18:'Această secțiune se deschide de la 18 ani.', m0:'Fără ora nașterii nu există Descendent, așa că portretul e făcut după Venus, Marte și Lună. Adaugă ora și va fi mai precis.',
 who:'De ce fel de om ai nevoie', close:'Ce vă apropie', hard:'Unde va fi greu', whov:'Cine te atrage', in7:'Ce mai intră în portret', meet:'Unde și cum vă puteți întâlni', spark:'Ce aprinde interesul', home:'Ce îți trebuie ca să ai liniște lângă cineva', dsc:'Descendent', rul7:(p)=>`guvernatorul casei a 7-a: ${p}`,
 f:'Un străin sau cineva din alt mediu', flv:['Harta nu indică asta. Poți întâlni un astfel de om și fără semne.','Un indiciu slab: e posibil, dar nu e tema principală a hărții.','Un indiciu vizibil: ți se potrivește cineva din altă țară, cultură sau mediu.','Un indiciu puternic: tema unui străin sau a cuiva din cu totul alt mediu se repetă în hartă de câteva ori.'], fn:'Scara arată câte astfel de semne are harta. Nu e o probabilitate în procente.', fr:{r79:'guvernatorul casei a 7-a e în casa a 9-a, a țărilor îndepărtate', r97:'guvernatorul casei a 9-a e în casa a 7-a, a partenerului', rr:'guvernatorii caselor 7 și 9 sunt legați între ei', v9:'Venus în casa a 9-a', j7:'Jupiter în casa a 7-a', u7:'Uranus în casa a 7-a', n7:'Nodul Nord în casa a 7-a', ds:'casa a 7-a începe în Săgetător', da:'casa a 7-a începe în Vărsător', dp:'casa a 7-a începe în Pești', vs:'Venus în Săgetător', va:'Venus în Vărsător', vj:'Venus legată de Jupiter', vu:'Venus legată de Uranus', r712:'guvernatorul casei a 7-a e în casa a 12-a, a locurilor străine'},
 type:lines(`

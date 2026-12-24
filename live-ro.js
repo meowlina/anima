@@ -1,5 +1,5 @@
-LIVE.ro = {nav:'Tu, în viață', p:'Aici caracterul se vede în fapte: cum ești când te întristezi, te înfurii, te cerți, te îndrăgostești și te odihnești. Citește și vezi dacă te recunoști.', no:'Ca să afli cum te văd oamenii necunoscuți, e nevoie de ora nașterii.',
- h:{sad:'Când ți-e trist',angry:'Când te înfurii',argue:'Când te cerți',love:'Când te îndrăgostești',new:'Printre oameni necunoscuți',tired:'Când ți se termină puterile',duty:'Când trebuie să răspunzi de toate',joy:'Când ți-e bine'},
+LIVE.ro = {nav:'În viața reală', p:'Aici caracterul se vede în fapte: cum ești când te întristezi, te înfurii, te cerți, te îndrăgostești și te odihnești. Citește și vezi dacă te recunoști.', no:'Ca să afli cum te văd oamenii necunoscuți, e nevoie de ora nașterii.',
+ h:{sad:'Tristețe',angry:'Furie',argue:'Certuri',love:'Fluturi în stomac',new:'Oameni noi',tired:'Oboseală',duty:'Responsabilitate',joy:'Bucurie'},
  m:'Instrucțiuni despre tine', mp:'Arată-le celor de lângă tine. Uneori e mai simplu să dai ceva de citit decât să explici.', mh:{yes:'Cum să mă susții',not:'Ce să nu faci cu mine',like:'Cum să-mi arăți iubire'},
 sad:lv(`
 Tristețea ta se transformă repede în iritare și oamenii cred că ai chef de ceartă. De fapt te doare. Ajută mișcarea: să ieși, să mergi, să faci ceva cu mâinile. Într-o oră vezi deja o ieșire.

@@ -1,6 +1,6 @@
 /* deep layer: cusps, combined traits, small details. English */
 DEEP.en = {
-char:'Living character', cusp:'Cusps: twelve doors', fine:'Small details',
+char:'Character', cusp:'Cusps', fine:'Details',
 char_p:'No single planet decides anything. These traits show up in several places of your chart at once. The more matches, the easier the trait is to see in life.',
 cusp_p:'A cusp is the threshold of a house. The sign on it shows how you walk into that area of life, and the ruler of the sign tells you where to look for the key.',
 cusp0:'Cusps need an exact birth time. Add it, and all twelve houses will open.',

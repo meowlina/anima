@@ -1,7 +1,7 @@
 /* portrait and birth date. English */
 PORT.en = {
-h:'Your portrait', p:'The main thing first: character, feelings, how you are with people. The other topics below open with a tap.', open:'Go deeper',
-c:['The base of your character','Feelings and what calms you down','First impression and how you are with people','Head and heart together','How you think and speak','How you act and get angry','How you love','What you fear and what you are learning'],
+h:'Portrait', p:'The main thing first: character, feelings, how you are with people. The other topics below open with a tap.', open:'Go deeper',
+c:['Core','Emotions','First impression','Head and heart','Mind and speech','Drive and anger','Love style','Fears and lessons'],
 noasc:'How others see you is shown by the Ascendant, and that needs a birth time. Add it and the portrait becomes fuller.', good:'Strength', bad:'Weak spot',
 sun:lines(`
 You need to begin things. When there is a task where you can go first, energy appears by itself, and long approvals eat it up. You speak directly and expect the same. You show hurt at once and cool down fast, so you are surprised when someone remembers a quarrel a week later. The hardest part is the middle: the start is behind you and the result is not there yet.
@@ -59,7 +59,7 @@ You feel deeply and express it with heat. You defend loved ones without a second
 Your sensitivity stands on solid ground. You understand people and can really help. They trust you easily. The main thing is not to gather more of others’ worries than you can carry.
 The heart feels, and the mind at once looks for a name. You can speak of hard things softly and exactly. Sometimes the explanation comes instead of the feeling. Do not hurry to understand it all on day one.
 You live by feeling and intuition. You know things about people they never said. But you easily take what is theirs for yours and put off practical matters. Water, sleep and a clear routine keep you afloat.`).map(x=>x[0]),
-b:'Year, day and hour of birth', b_p:'Here the date is taken apart. The year and hour follow the Chinese calendar, the weekday its planet, the day number its own shade. This adds to the chart and does not replace it.',
+b:'Birth date', b_p:'Here the date is taken apart. The year and hour follow the Chinese calendar, the weekday its planet, the day number its own shade. This adds to the chart and does not replace it.',
 year:'Year', day:'Day', hour:'Hour', yr:(a,e)=>`Year: ${a}, element ${e}`, yrw:(y)=>`Chinese year ${y}`, early:'The Chinese year starts in January or February, so for your birth date the sign of the previous year still applies.',
 dy:(w,n)=>`${w}, day ${n}`, hr:(a)=>`Hour: ${a}`, hrw:(a,b)=>`From ${a} to ${b}`, nohour:'No birth time is given. With it you get the Chinese hour, the Ascendant and the twelve houses.',
 shift:'If the time is not exact', shiftp:'The Ascendant changes about every two hours. Compare which first impression is more like you.', at:(t)=>`At ${t}`, mshift:(a,b)=>`On this day the Moon was both ${a} and ${b}, so the birth hour matters for feelings too.`,
@@ -137,7 +137,7 @@ You lead gently. You need both freedom and someone near.
 You live on strong feelings and foresight. Simple tasks bring you back to earth.
 You can interest people and tell a story. Do not scatter your talents.
 You make things solid and value reliable people. Leave room for the unexpected.`).map(x=>x[0]),
-m:'Who suits you', m_p:'This is a portrait of a partner drawn from your chart. It hints at the character that complements you and does not predict a particular person.', m18:'This section opens at 18.', m0:'Without a birth time there is no Descendant, so the portrait uses Venus, Mars and the Moon. Add the time to make it more exact.',
+m:'Best match', m_p:'This is a portrait of a partner drawn from your chart. It hints at the character that complements you and does not predict a particular person.', m18:'This section opens at 18.', m0:'Without a birth time there is no Descendant, so the portrait uses Venus, Mars and the Moon. Add the time to make it more exact.',
 who:'The person you need', close:'What brings you closer', hard:'Where it will be hard', whov:'Who attracts you', in7:'What else belongs to the portrait', meet:'Where and how you may meet', spark:'What sparks interest', home:'What you need to feel calm with someone', dsc:'Descendant', rul7:(p)=>`ruler of the 7th house: ${p}`,
 f:'A foreigner or someone from another background', flv:['The chart does not point to this. You can meet such a person without any sign.','A faint hint: it is possible but not a main theme of the chart.','A noticeable sign: someone from another country, culture or background suits you.','A strong sign: the theme of a foreigner or someone from a very different background repeats in the chart several times.'], fn:'The scale shows how many such signs the chart has. It is not a probability in per cent.', fr:{r79:'the 7th house ruler is in the 9th, the house of distant lands', r97:'the 9th house ruler is in the 7th, the house of the partner', rr:'the rulers of the 7th and 9th houses are linked', v9:'Venus in the 9th house', j7:'Jupiter in the 7th house', u7:'Uranus in the 7th house', n7:'North Node in the 7th house', ds:'the 7th house begins in Sagittarius', da:'the 7th house begins in Aquarius', dp:'the 7th house begins in Pisces', vs:'Venus in Sagittarius', va:'Venus in Aquarius', vj:'Venus linked with Jupiter', vu:'Venus linked with Uranus', r712:'the 7th house ruler is in the 12th, the house of foreign places'},
 type:lines(`
