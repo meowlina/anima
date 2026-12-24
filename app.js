@@ -13,7 +13,9 @@ const posT = p => `${SIGNS[p.sign]} ${Math.floor(p.deg)}°${String(Math.floor(p.
 
 let people = load('people', []), cur = load('cur', 0), system = load('system', 'placidus'), C = null, editing = null, sel = 'sun', sample = null;
 const person = () => people[cur];
-const cityName = p => p.names ? p.names[lang] : lang === 'ru' ? p.city : CITIES[p.city]?.lat_name || p.city;
+/* имя места на языке приложения: у новых языков своего столбца в базе нет, берём из словаря или английское */
+const nameL = c => c.names[lang] || LOCAL[lang]?.cities[c.names.en] || c.names.en;
+const cityName = p => p.names ? nameL(p) : lang === 'ru' ? p.city : CITIES[p.city]?.lat_name || p.city;
 const nowChart = () => { const u = new Date().toISOString(); return natal({date:u.slice(0,10), time:u.slice(11,16), tz:'UTC', hide:true}); };
 const recalc = () => { C = person() ? natal(person(), system) : nowChart(); };
 
@@ -85,7 +87,7 @@ function solarView() {
   } else out += `<div class="band blush"><h2>${S.main}</h2>${it(S.heart, inS('moon'), [S.moon[P.moon.sign]])}<p>${S.notime}</p><button data-go="#chart" data-fix="1">${U.edit}</button><p class="why" style="margin-top:22px">${S.note}</p>${aiBox('data-solar="ai"', S.ai)}</div>`;
   box.innerHTML = out;
   const q = $('scity'); if (!q) return;
-  const list = () => { const v = q.value.trim(), l = $('slist'); if (!l || !q.isConnected) return; solHits = v.length < 2 ? [] : lookup(v, 6); l.textContent = ''; solHits.forEach(h => { const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.className = 'quiet'; b.textContent = h.names[lang]; s.textContent = where(h); b.append(s); b.onclick = () => { const p = person(); solSave({...h, city:h.names.ru, tz:goodTz(h.tz) || p.tz}); document.querySelector('[data-solar="edit"]')?.focus({preventScroll:true}); }; l.append(b); }); if (v.length > 1 && !solHits.length) l.textContent = PLACES.all() ? S.none : S.wait; };
+  const list = () => { const v = q.value.trim(), l = $('slist'); if (!l || !q.isConnected) return; solHits = v.length < 2 ? [] : lookup(v, 6); l.textContent = ''; solHits.forEach(h => { const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.className = 'quiet'; b.textContent = nameL(h); s.textContent = where(h); b.append(s); b.onclick = () => { const p = person(); solSave({...h, city:h.names.ru, tz:goodTz(h.tz) || p.tz}); document.querySelector('[data-solar="edit"]')?.focus({preventScroll:true}); }; l.append(b); }); if (v.length > 1 && !solHits.length) l.textContent = PLACES.all() ? S.none : S.wait; };
   q.onfocus = () => PLACES.load(list).catch(list); q.oninput = list;
 }
 /* соляр словами для Claude */
@@ -737,7 +739,7 @@ document.addEventListener('pointerdown', e => { panned = false; const m = e.targ
 document.addEventListener('pointermove', e => { if (!pan) return; if (!(e.buttons & 1)) { pan = null; return; } const dx = e.clientX-pan.x, dy = e.clientY-pan.y; if (!panned && Math.hypot(dx, dy) < 6) return; panned = true; pan.m.scrollLeft = pan.l-dx; pan.m.scrollTop = pan.t-dy; });
 document.addEventListener('pointerup', () => { pan = null; });
 const kmT = n => GEOTXT[lang].km(Math.round(n/10)*10), force = n => GEOTXT[lang][n < 250 ? 'strong' : n < 550 ? 'mid' : 'weak'];
-const mx = lon => (lon+180)*3, my = lat => (80-lat)*3, nmC = c => esc(c.names[lang]);
+const mx = lon => (lon+180)*3, my = lat => (80-lat)*3, nmC = c => esc(nameL(c));
 const lineName = (k, a) => `${NAMES[k]}, ${GEOTXT[lang].ang[a]}`;
 const lineUl = l => `<ul class="list">${l.map(n => li(GEOTXT[lang].txt[n.k][n.ang], `${lineName(n.k, n.ang)}, ${kmT(n.km)}, ${force(n.km)}`)).join('')}</ul>`;
 function geoSvg(B, dots) {
@@ -758,7 +760,7 @@ function mapView() {
   const X = GEOX[lang], {dots, far} = geoDots(B), reg = geoReg || homeReg(); geoSt = {B, dots, far};
   const ccs = [...new Set(HUBS.map(c => c.cc))].map(c => [c, country(c)]).sort((a, b) => a[1].localeCompare(b[1], U.loc));
   $('geo').innerHTML = `<div class="band velvet"><div class="panel wide"><h1>${G.h}</h1><p>${G.p}</p></div></div>
-  <div class="band"><div class="scroll themes">${Object.keys(G.theme).map(t => `<button class="${t === geoTheme ? '' : 'quiet'}" data-gtheme="${t}" aria-pressed="${t === geoTheme}">${G.theme[t]}</button>`).join('')}</div><div class="mapbox" id="mapbox"><div style="width:${geoZoom*100}%">${geoSvg(B, dots)}</div></div><div class="row"><button class="quiet" data-zoom="1">${G.zoom}</button><button class="quiet" data-zoom="-1">${G.unzoom}</button><span class="why">${TAP[lang]} ${G.legend}</span></div></div>
+  <div class="band"><div class="scroll themes">${Object.keys(G.theme).map(t => `<button class="${t === geoTheme ? '' : 'quiet'}" data-gtheme="${t}" aria-pressed="${t === geoTheme}">${G.theme[t]}</button>`).join('')}</div><div class="mapbox" id="mapbox"><div style="width:${geoZoom*100}%">${geoSvg(B, dots)}</div></div><div class="row"><button class="quiet" data-zoom="1">${G.zoom}</button><button class="quiet" data-zoom="-1">${G.unzoom}</button><span class="why">${TAP[lang] || LOCAL[lang].TAP} ${G.legend}</span></div></div>
   ${geoTheme === 'all' ? '' : `<div class="band blush"><h2>${G.lead[geoTheme]}</h2><p>${X.p}</p><div class="scroll themes regs" role="group" aria-label="${X.regL}">${Object.keys(X.reg).map(t => `<button class="${t === reg ? '' : 'quiet'}" data-greg="${t}" aria-pressed="${t === reg}">${X.reg[t]}</button>`).join('')}</div>${far && dots.length ? `<p><b>${X.none}</b></p>` : ''}<div id="geolist">${dots.length ? `<div class="gcities">${dots.map((r, n) => { const w = r.why.slice().sort((a, b) => a.km-b.km)[0]; return `<button data-pp="g:${n}"><b>${nmC(r.c)}</b><span>${esc(country(r.c.cc))}</span><p>${G.txt[w.k][w.ang]}</p><small>${lineName(w.k, w.ang)}, ${kmT(w.km)}, ${force(w.km)}</small>${geoTheme !== 'hard' && r.bad.length ? `<p><b class="hl">${X.bad}${NAMES[r.bad[0].k]}.</b> ${G.txt[r.bad[0].k][r.bad[0].ang]}</p>` : ''}</button>`; }).join('')}</div>` : `<p>${G.none}</p>`}</div>
   <details class="whyd"><summary>${X.whyh}</summary><ul class="list">${X.why.map(t => `<li>${t}</li>`).join('')}</ul><p>${X.honest}</p></details></div>`}
   <div class="band"><h2>${X.ctry}</h2><p>${X.ctryp}</p><label for="gcc">${X.pick}</label><select id="gcc"><option value="">${X.pick}</option>${ccs.map(([c, n]) => `<option value="${c}" ${c === geoCc ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><div id="gcres" aria-live="polite"></div></div>
@@ -779,9 +781,9 @@ function pickable(list, sel, pick) {
   list.addEventListener('click', e => { const b = row(e); if (!b) return; e.stopPropagation(); run(b); });
 }
 function geoChoose(h) {
-  if (!h) return; geoPick = h; $('gq').value = h.names[lang]; $('gqlist').hidden = true;
+  if (!h) return; geoPick = h; $('gq').value = nameL(h); $('gqlist').hidden = true;
   try { geoRes(); const y = scrollY; mapView(); scrollTo(0, y); $('gres').scrollIntoView({block:'nearest'}); }
-  catch (e) { console.error(e); $('gres').textContent = {ru:'Не получилось показать этот город. Обнови страницу и попробуй ещё раз.', ro:'Nu am reușit să arăt acest oraș. Reîncarcă pagina și încearcă din nou.', en:'This city could not be shown. Reload the page and try again.'}[lang]; }
+  catch (e) { console.error(e); $('gres').textContent = {ru:'Не получилось показать этот город. Обнови страницу и попробуй ещё раз.', ro:'Nu am reușit să arăt acest oraș. Reîncarcă pagina și încearcă din nou.', en:'This city could not be shown. Reload the page and try again.'}[lang] || LOCAL[lang].CITY_BAD; }
 }
 function geoType() { const v = $('gq').value.trim(), l = $('gqlist'); geoHits = v.length > 1 && PLACES.has() ? lookup(v) : []; l.innerHTML = geoHits.map((h, i) => `<button type="button" data-gq="${i}"><b>${nmC(h)}</b><span>${esc(where(h))}</span></button>`).join('') || (v.length > 1 ? `<p>${!PLACES.all() ? U.city_wait : U.city_none}</p>` : ''); l.hidden = v.length < 2; }
 function cityBody(c) { const G = GEOTXT[lang], near = acgNear(geoNow().B, c.lat, c.lon, 900), h = houses(A.MakeTime(C.utc), c.lat, c.lon), sg = l => SIGN_IN[Math.floor(l/30)]; return `${near.length ? `<h4>${G.near}</h4>${lineUl(near.slice(0, 5))}` : `<p>${G.far(Math.round(acgNear(geoNow().B, c.lat, c.lon, 1e5)[0].km/10)*10)}</p>`}<p class="why">${G.rel(sg(h.asc), sg(h.mc))}</p>`; }
@@ -1012,12 +1014,16 @@ $('askstop').onclick = () => busy?.abort();
 /* форма, языки, навигация */
 let picked = null, hits = [], act = -1, geoErr = false;
 const country = cc => { if (!cc) return ''; try { return new Intl.DisplayNames([U.loc], {type:'region'}).of(cc); } catch { return cc; } };
-const where = h => [h.region[lang], country(h.cc)].filter((x, i, a) => x && x !== h.names[lang] && a.indexOf(x) === i).join(', ');
+const where = h => [h.region[lang] || h.region.en, country(h.cc)].filter((x, i, a) => x && x !== nameL(h) && a.indexOf(x) === i).join(', ');
 /* «Treviso, Italy», «Тревизо Италия», «г. Москва»: ищем город, а страну и область берём как уточнение */
 const landOf = cc => ['ru','ro','en','it','de','fr'].map(l => { try { return new Intl.DisplayNames([l], {type:'region'}).of(cc); } catch { return ''; } }).join(' ');
 /* запасной список: главные города есть всегда, даже если большой список не загрузился */
 const spare = q => { const s = PLACES.plain(q.split(',')[0]).trim(); if (s.length < 2) return []; return Object.entries(CITIES).filter(([n, c]) => PLACES.plain(n).startsWith(s) || PLACES.plain(c.lat_name).startsWith(s)).slice(0, 8).map(([n, c]) => ({names:{ru:n, ro:c.lat_name, en:c.lat_name}, region:{ru:'', ro:'', en:''}, cc:'', tz:c.tz, lat:c.lat, lon:c.lon, exact:[n, c.lat_name].some(x => PLACES.plain(x) === s)})); };
 function lookup(text, max = 8) {
+  const loc = LOCAL[lang]?.cities, q0 = PLACES.plain(text).trim(); if (loc && q0.length > 2) { const en = Object.keys(loc).filter(k => PLACES.plain(loc[k]).startsWith(q0)); if (en.length) { const hits = [...en.slice(0, 3).flatMap(k => lookupAll(k, 2).slice(0, 1)), ...lookupAll(text, max)], seen = new Set(); return hits.filter(h => { const k = h.lat+'|'+h.lon; return !seen.has(k) && seen.add(k); }).slice(0, max); } }
+  return lookupAll(text, max);
+}
+function lookupAll(text, max = 8) {
   if (!PLACES.has()) return spare(text);
   const v = text.trim().replace(/^(г\.|гор\.|город|с\.|село|пос\.|посёлок|поселок|or\.|oraș|oraşul|orașul|city of)\s*(?=\S)/i, m => /[.\s]$/.test(m) ? '' : m);
   let r = PLACES.find(v, max); if (r.some(x => x.exact)) return r;
@@ -1030,11 +1036,11 @@ function lookup(text, max = 8) {
 const goodTz = z => { for (const x of [z, {'Europe/Kyiv':'Europe/Kiev','Asia/Qostanay':'Asia/Almaty','America/Ciudad_Juarez':'America/Ojinaga'}[z]]) try { if (x) { new Intl.DateTimeFormat('en', {timeZone:x}); return x; } } catch {} return null; };
 const shut = () => { $('citylist').hidden = true; $('city').setAttribute('aria-expanded','false'); $('city').removeAttribute('aria-activedescendant'); act = -1; };
 const cityNote = () => { $('cityinfo').textContent = picked ? where(picked) : ''; };
-function choose(h) { picked = h; $('city').value = h.names[lang]; $('lat').value = $('lon').value = $('tz').value = ''; $('manual').open = false; $('err').textContent = ''; shut(); cityNote(); }
+function choose(h) { picked = h; $('city').value = nameL(h); $('lat').value = $('lon').value = $('tz').value = ''; $('manual').open = false; $('err').textContent = ''; shut(); cityNote(); }
 function suggest() {
   const v = $('city').value.trim(); if (picked || v.length < 2 || document.activeElement !== $('city')) return shut();
   hits = lookup(v); act = -1; const wait = !PLACES.all() && !geoErr;
-  $('citylist').innerHTML = hits.map((h, i) => `<li role="option" id="co-${i}" data-city="${i}" aria-selected="false"><b>${esc(h.names[lang])}</b><span>${esc(where(h))}</span></li>`).join('') + (hits.length ? '' : `<li class="none">${wait ? U.city_wait : geoErr ? U.city_err : U.city_none}</li>`);
+  $('citylist').innerHTML = hits.map((h, i) => `<li role="option" id="co-${i}" data-city="${i}" aria-selected="false"><b>${esc(nameL(h))}</b><span>${esc(where(h))}</span></li>`).join('') + (hits.length ? '' : `<li class="none">${wait ? U.city_wait : geoErr ? U.city_err : U.city_none}</li>`);
   $('citylist').hidden = false; $('city').setAttribute('aria-expanded','true');
 }
 setTimeout(() => PLACES.first().catch(() => {}), 1500); // список городов готов ещё до того, как его начнут искать
@@ -1091,12 +1097,12 @@ document.addEventListener('click', e => {
   else if (d.wd) { const w = weekGet(), i = +d.wd; w.days = w.days.includes(i) ? w.days.filter(x => x !== i) : [...w.days, i]; weekPut(w); karmaWeek(); document.querySelector(`[data-wd="${i}"]`).focus({preventScroll:true}); }
   else if (d.karma) karmaAsk(b);
   else if (d.gq) geoChoose(geoHits[+d.gq]);
-  else if (d.geo) { const L = Object.keys(ACG_THEME).map(t => `${GEOTXT[lang].theme[t]}: ${acgCities(geoNow().B, HUBS, t).map(x => `${x.c.names[lang]} (${x.why.map(w => `${NAMES[w.k]} ${w.ang.toUpperCase()} ${Math.round(w.km)} км`).join(', ')})`).join('; ')}`).join('\n'); askClaude(`Астрокартография. Города по темам, расстояния посчитаны точно, новых линий и городов не придумывай:\n${L}\nНапиши 5–6 абзацев: какие 3–4 города важнее всего и почему, для чего каждый подходит (жить, учиться, съездить), какой город обойти или ехать туда с пониманием, как это связано с натальной картой. Скажи честно, что это традиция без доказательств и что решение о переезде принимают по работе, документам, безопасности и людям.`, b.nextElementSibling, b); }
+  else if (d.geo) { const L = Object.keys(ACG_THEME).map(t => `${GEOTXT[lang].theme[t]}: ${acgCities(geoNow().B, HUBS, t).map(x => `${nameL(x.c)} (${x.why.map(w => `${NAMES[w.k]} ${w.ang.toUpperCase()} ${Math.round(w.km)} км`).join(', ')})`).join('; ')}`).join('\n'); askClaude(`Астрокартография. Города по темам, расстояния посчитаны точно, новых линий и городов не придумывай:\n${L}\nНапиши 5–6 абзацев: какие 3–4 города важнее всего и почему, для чего каждый подходит (жить, учиться, съездить), какой город обойти или ехать туда с пониманием, как это связано с натальной картой. Скажи честно, что это традиция без доказательств и что решение о переезде принимают по работе, документам, безопасности и людям.`, b.nextElementSibling, b); }
   else if (d.pairAdd) { pairAdd = true; editing = people.length ? -1 : null; fill(null); location.hash = '#chart'; setTimeout(() => $('name').focus(), 60); }
   else if (d.pp) showPop(d.pp, b);
   else if (d.rel) { save('rel:'+[...duo].sort().join('-'), d.rel); pairView(); }
   else if (d.duo) askClaude(`Разбери этих двух людей вместе: 5–7 абзацев. Что их по-настоящему держит, где больное место, как это выглядит в обычный день, как ссориться и мириться, один шаг на эту неделю для каждого. Обращайся к ним на «вы», называй по именам. Не решай за них, быть ли вместе. Если карты указывают на контроль или ревность, скажи, что давление и страх в отношениях нельзя оправдать картой.`, b.nextElementSibling, b, [], duoText());
-  else if (d.lang) { busy?.abort(); setLang(d.lang); save('lang', lang); if (picked) $('city').value = picked.names[lang]; cityNote(); render(); }
+  else if (d.lang) langPick(d.lang);
   else if (d.act) { editing = d.act === 'edit' ? cur : -1; fill(d.act === 'edit' ? person() : null); chartView(); $('name').focus(); }
   else if (d.person) { cur = +d.person; save('cur', cur); switchPerson(); }
   else if (d.sys) { system = d.sys; save('system', system); recalc(); chartView(); }
@@ -1150,13 +1156,19 @@ function render() {
 }
 addEventListener('hashchange', () => { render(); scrollTo(0,0); });
 /* выбор языка: кнопка с глобусом и список */
-const LANG_LIST = {ru:'Русский', ro:'Română', en:'English'};
+const LANG_LIST = {ru:'Русский', ro:'Română', en:'English', it:'Italiano'};
+/* новые языки лежат отдельными файлами и грузятся, когда их выбрали */
+const langLoad = l => PACKS[l] || !LANG_LIST[l] ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = l+'.js'; s.onload = ok; s.onerror = () => { s.remove(); no(); }; document.head.append(s); }).then(() => { WX[l] = LOCAL[l].WX; ASK[l] = LOCAL[l].ASK; });
+async function langPick(l) {
+  try { await langLoad(l); } catch { $('langb').querySelector('span').textContent = '!'; return; }
+  busy?.abort(); setLang(l); save('lang', lang); if (picked) $('city').value = nameL(picked); cityNote(); render();
+}
 const langOpen = on => { $('langm').hidden = !on; $('langb').setAttribute('aria-expanded', on); };
 function langDraw() { $('langb').querySelector('span').textContent = lang.toUpperCase(); $('langm').innerHTML = Object.keys(LANG_LIST).map(l => `<button type="button" data-lang="${l}" lang="${l}" aria-pressed="${l === lang}">${LANG_LIST[l]}</button>`).join(''); }
 $('langb').addEventListener('click', () => langOpen($('langm').hidden));
 document.addEventListener('click', e => { if (!e.target.closest('#langb')) langOpen(false); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('langm').hidden) { langOpen(false); $('langb').focus(); } });
-setLang(load('lang', 'ru')); setMode(mode); recalc(); render(); intro();
+const lang0 = load('lang', 'ru'); setLang(lang0); setMode(mode); recalc(); render(); intro(); if (!PACKS[lang0] && LANG_LIST[lang0]) langPick(lang0);
 const gotClaude = s => { sample = s || null; asked = true; document.querySelectorAll('.ai').forEach(x => x.hidden = !s); chatDraw(); };
 if (window.claude?.use) claude.use('sample').then(gotClaude).catch(() => gotClaude(null)); else gotClaude(null);
 }

@@ -1,6 +1,6 @@
 // Язык приложения. Русские тексты лежат в content.js, tarot.js, career.js; переводы в lang-en.js и lang-ro.js имеют ту же форму.
 let U, BASICS;
-const PACKS = {}, lines = s => s.trim().split('\n').map(l => l.split('|').map(x => x.trim()));
+const PACKS = {}, LOCAL = {}, lines = s => s.trim().split('\n').map(l => l.split('|').map(x => x.trim()));
 PACKS.ru = {SIGNS,SIGN_IN,ELS,NAMES,IN_SIGN,J_SIGN,S_SIGN,HOUSE,IN_HOUSE,LILITH,NODE_SIGN,PARTNER,MONEY,CAREER,BODY_SIGN,EL_HI,EL_LO,T,PAIR,PROF,TR,TR_ON,TR_TIP,RANK,SUITS,WORK,MTIP,
   MAJ:MAJOR.map(c => [c.n,c.up,c.rev,c.tip]), MIN:MINOR_T, TENDT:TEND.map(t => [t.n,t.lo,t.hi]), ROLET:ROLES.map(r => [r.n,r.like,r.r,r.st]),
   card:(r,s) => `${r} ${s}`,
