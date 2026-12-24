@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Anima: карта и Таро</title>
+<meta name="description" content="Натальная карта и Таро простыми словами: характер, любовь, деньги, семья и Луна на каждый день. RU, RO, EN.">
+<meta property="og:title" content="Anima: карта и Таро"><meta property="og:description" content="Введи дату рождения и узнай о себе простыми словами."><meta name="theme-color" content="#7a1c2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23a80d33'/%3E%3Ccircle cx='32' cy='32' r='21' fill='%23fff0e6'/%3E%3Ccircle cx='42' cy='28' r='18' fill='%23a80d33'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Golos+Text:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="app.css?v=fea337d1"><script>if(location.hash==="#ask")location.hash="#chart"</script></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="cardclip"><rect x="12" y="12" width="176" height="296" rx="7"/></clipPath>
+<linearGradient id="gHot" x2="0" y2="1"><stop stop-color="#e02148"/><stop offset="1" stop-color="#8d0a2c"/></linearGradient><linearGradient id="gRuby" x2="0" y2="1"><stop stop-color="#a80d33"/><stop offset="1" stop-color="#5a0620"/></linearGradient><linearGradient id="gNight" x2="0" y2="1"><stop stop-color="#4a0519"/><stop offset="1" stop-color="#94102f"/></linearGradient><linearGradient id="gWine" x2="0" y2="1"><stop stop-color="#c4486a"/><stop offset="1" stop-color="#7a0d30"/></linearGradient>
+<radialGradient id="gDisc"><stop offset=".3" stop-color="#e02148"/><stop offset="1" stop-color="#7a0a29"/></radialGradient></defs></svg>
+<header><a class="brand" href="#chart">Anima</a><div id="lang" role="group" aria-label="Language"><button data-lang="ru">RU</button><button data-lang="ro">RO</button><button data-lang="en">EN</button></div>
+<nav class="scroll"><a href="#chart" data-t="nav.chart"></a><a href="#today" data-t="nav.today"></a><a href="#reading" data-t="nav.reading"></a><a href="#career" data-t="nav.career"></a><a href="#pair" data-t="nav.pair"></a><a href="#karma" data-t="nav.karma"></a><a href="#map" data-t="nav.map"></a><a href="#tarot" data-t="nav.tarot"></a><a href="#time" data-t="nav.time"></a><a href="#solar" data-t="nav.solar"></a><a href="#basics" data-t="nav.basics"></a></nav></header>
+<div id="intro" role="button" tabindex="0" hidden><i></i><i></i><svg viewBox="0 0 200 200" aria-hidden="true"></svg><span></span></div>
+<div id="pop" role="dialog" aria-labelledby="poph" tabindex="-1" hidden></div>
+<main>
+<section id="v-chart" class="view">
+  <div class="band hero velvet"><div class="wheelbox"><div id="w3"><i class="w-floor" aria-hidden="true"></i><div id="edges" aria-hidden="true"></div><svg id="wheel" viewBox="0 0 700 700" role="group" aria-label="Natal chart"></svg></div><p id="hint"></p></div>
+  <div class="panel">
+    <div id="who"></div>
+    <form id="form" autocomplete="off">
+      <label for="name" data-t="f_name"></label><input id="name" maxlength="40" data-ph="f_name_ph">
+      <div class="two"><div><label for="date" data-t="f_date"></label><input id="date" type="date" min="1920-01-01" max="2049-12-31" required></div>
+      <div><label for="time" data-t="f_time"></label><input id="time" type="time"></div></div>
+      <label class="check"><input id="notime" type="checkbox"> <span data-t="f_notime"></span></label>
+      <label for="city" data-t="f_city"></label><div class="combo"><input id="city" role="combobox" aria-expanded="false" aria-controls="citylist" aria-autocomplete="list" autocomplete="off" data-ph="f_city_ph"><ul id="citylist" role="listbox" hidden></ul></div><p id="cityinfo" class="why" aria-live="polite"></p>
+      <details id="manual"><summary data-t="f_manual"></summary><div class="two"><div><label for="lat" data-t="f_lat"></label><input id="lat" inputmode="decimal" placeholder="47.01"></div><div><label for="lon" data-t="f_lon"></label><input id="lon" inputmode="decimal" placeholder="28.86"></div></div><label for="tz" data-t="f_tz"></label><input id="tz" list="zones" placeholder="Europe/Rome"><datalist id="zones"></datalist></details>
+      <p id="err" role="alert"></p><button type="button" id="go" class="main" data-t="f_go"></button> <button type="button" id="cancel" class="quiet" hidden data-t="cancel"></button>
+    </form>
+  </div></div>
+  <div class="band ruby" id="plain" hidden></div>
+  <div class="band" id="sky" hidden></div>
+  <div class="band blush" id="chartmore"></div>
+</section>
+<section id="v-today" class="view"><div id="today"></div></section>
+<section id="v-reading" class="view"><div id="reading"></div></section>
+<section id="v-career" class="view"><div id="career"></div></section>
+<section id="v-pair" class="view"><div id="pair"></div></section>
+<section id="v-karma" class="view"><div id="karma"></div></section>
+<section id="v-map" class="view"><div id="geo"></div></section>
+<section id="v-tarot" class="view">
+  <div class="band velvet tar"><div id="day"></div><div class="panel"><h1 data-t="day_h"></h1><p data-t="day_p"></p><div id="dayinfo"></div></div></div>
+  <div class="band"><h2 data-t="sp_h"></h2><label for="tq" data-t="sp_l"></label><div class="row"><input id="tq" maxlength="200" data-ph="sp_ph"><button id="deal" class="main" data-t="sp_go"></button></div><div id="spread"></div></div>
+  <div class="band blush" id="mycards"></div>
+</section>
+<section id="v-time" class="view"><div id="time-out"></div></section>
+<section id="v-solar" class="view"><div id="solar"></div></section>
+<section id="v-basics" class="view"><div id="basics"></div></section>
+<section id="v-ask" class="view"><div class="band velvet"><div class="panel wide"><h1 data-t="ask_h"></h1><div id="askbox"></div></div></div></section>
+</main>
+<dialog id="xp" aria-labelledby="xph"></dialog>
+<button id="cfab" type="button"><i class="moon full" aria-hidden="true"></i><span></span></button>
+<aside id="cp" role="dialog" aria-labelledby="cph" tabindex="-1" hidden><div class="cph"><i class="moon full" aria-hidden="true"></i><h2 id="cph"></h2><button id="cx" type="button">×</button></div>
+<div id="chat"><p id="cnote"></p><p id="chi"></p><div id="clog" role="log" tabindex="0" aria-labelledby="cph"></div><div id="chips"></div><div id="cform"><textarea id="askq" rows="1" maxlength="800" enterkeyhint="send"></textarea><button id="askgo" class="main" type="button"><svg viewBox="0 0 24 24" class="g" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button></div><div id="chist" hidden><div class="hh"><h3 id="hh"></h3><button id="hback" class="quiet" type="button"></button></div><input id="hq" type="search" autocomplete="off"><div id="hl"></div><button id="hwipe" type="button"></button></div><div class="cfoot"><button id="hopen" type="button"></button><button id="askstop" class="quiet" type="button" hidden data-t="ask_stop"></button><button id="cclear" type="button" hidden></button></div></div></aside>
+<footer class="band"><p data-t="foot"></p></footer>
+<script id="geo0" src="geo/world-0.js?v=078ba748" defer></script><script src="astronomy.js?v=007e65c5"></script><script src="chiron.js?v=50541464"></script><script src="calc.js?v=13619bd7"></script><script src="cities.js?v=8b40c058"></script><script src="places.js?v=adb47dcc"></script><script src="content.js?v=ee89e98a"></script><script src="tarot.js?v=49dd502c"></script><script src="career.js?v=91c01380"></script><script src="art.js?v=154920fb"></script><script src="lang.js?v=292c0c54"></script><script src="lang-en.js?v=bc008e1f"></script><script src="lang-ro.js?v=5b058299"></script><script src="pair.js?v=8c7ee558"></script><script src="land.js?v=edc4e819"></script><script src="astro-map.js?v=3805b107"></script><script src="karma.js?v=74bc222c"></script><script src="deep-ru.js?v=9080770a"></script><script src="deep-en.js?v=df264f46"></script><script src="deep-ro.js?v=015d8843"></script><script src="deep.js?v=74e7bbfd"></script><script src="port-ru.js?v=0ef58f72"></script><script src="port-en.js?v=51d6bec6"></script><script src="port-ro.js?v=d8727a01"></script><script src="port.js?v=b7184b72"></script><script src="chat.js?v=701f08de"></script><script src="solar.js?v=b42e2662"></script><script src="more-ru.js?v=a2db3448"></script><script src="more-ro.js?v=6b146a7c"></script><script src="more-en.js?v=06bad80f"></script><script src="easy.js?v=de0d1127"></script><script src="life.js?v=0c7fd529"></script><script src="live.js?v=1a474d02"></script><script src="live-ro.js?v=0cedbba5"></script><script src="live-en.js?v=51a250ff"></script><script src="heart.js?v=e1948d27"></script><script src="heart-ro.js?v=a1a0a330"></script><script src="heart-en.js?v=74b0e726"></script><script src="purse.js?v=2a7f8b2d"></script><script src="purse-ro.js?v=a31deeaa"></script><script src="purse-en.js?v=ca39bc2d"></script><script src="kin.js?v=1644f8f8"></script><script src="kin-ro.js?v=b3711d54"></script><script src="kin-en.js?v=714b0579"></script><script src="today.js?v=54623d88"></script><script src="moonday.js?v=81ce5eb2"></script><script src="simple.js?v=803905fe"></script><script src="export.js?v=45f70d24"></script><script src="app.js?v=517553bc"></script>
+</body></html>
