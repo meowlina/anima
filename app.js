@@ -22,7 +22,7 @@ const recalc = () => { C = person() ? natal(person(), system) : nowChart(); };
 /* колесо: рубиновое солнце с лучами */
 /* экспорт */
 let saver = null, saverKnown = false, expBusy = false;
-const EXP_SEC = {me:['core','live','birth','char','both','heart'], mate:['mate'], more:['purse','kin','tend','cusp','love','money','body','shadow','path','fine','whole']};
+const EXP_SEC = {me:['core','live','birth','sect','char','both','heart'], mate:['mate'], more:['purse','kin','tend','cusp','love','money','body','shadow','path','fine','whole']};
 function expCollect(on) {
   const X = EXP[lang], out = [], p = person(), add = l => { if (out.length && l.length) l[0].br = true; out.push(...l); }, clean = s => s.replace(/^<svg [^>]*>/, '<svg viewBox="0 0 700 700" width="700" height="700" xmlns="http://www.w3.org/2000/svg">').replace(rays(350,350,288,345,36,CR), rays(350,350,288,345,36,'#c4123a')).replace(/url\(#gDisc\)/g, '#a80d33').replace(/url\(#[^)]*\)/g, '#8d0a2c');
   if (on.chart) { out.push({t:'svg', s:clean(solarWheel(C)), w:270}, {t:'h2', s:X.planets}, ...Object.keys(C.pts).map(k => ({t:'li', s:`${NAMES[k]}: ${posT(C.pts[k])}${C.pts[k].house ? ', '+U.hN(C.pts[k].house) : ''}${C.pts[k].retro ? ', R' : ''}`})), {t:'h2', s:X.asp}, ...C.asp.slice(0, 14).map(a => ({t:'li', s:aspName(a)}))); }
@@ -405,7 +405,7 @@ const cuspSign = n => Math.floor(C.cusps[n-1]/30);
 const need = () => `<div class="band velvet"><div class="panel wide"><h1>${U.need_h}</h1><p>${U.need_p}</p><button class="main" data-go="#chart">${U.need_b}</button></div></div>`;
 const aiBox = (attr, label) => `<div class="ai" ${sample?'':'hidden'}><button class="main" ${attr}>${label}</button><div class="ans" hidden></div></div>`;
 const art = n => `<div class="art">${cardArt(DECK[n])}</div>`;
-const READ_OPEN = ['core','live','birth','char','both','heart','mate','purse','kin','whole'];
+const READ_OPEN = ['core','live','birth','sect','char','both','heart','mate','purse','kin','whole'];
 /* большой портрет */
 function portrait() {
   const R = PORT[lang], P = C.pts, pm = (k, s) => `<p><span class="lab">${R.good}</span>${IN_SIGN[k][s].plus}</p><p><span class="lab">${R.bad}</span>${IN_SIGN[k][s].minus}</p>`;
@@ -565,12 +565,22 @@ function mateBox() {
   out += it(R.whov, inP('venus'), type(P.venus.sign))+it(R.spark, inP('mars'), `<p>${IN_SIGN.mars[P.mars.sign].plus}. ${IN_SIGN.mars[P.mars.sign].text}</p>`)+it(R.home, inP('moon'), `<p>${IN_SIGN.moon[P.moon.sign].text}</p>`);
   return out+it(R.f, '', `<div class="meter" role="img" aria-label="${lv} / 3">${[1, 2, 3].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</div><p><b>${R.flv[lv]}</b></p>${f.length ? `<ul class="list">${f.map(([k]) => `<li>${up1(R.fr[k])}</li>`).join('')}</ul>` : ''}<p class="why">${R.fn}</p>`);
 }
+/* дневная или ночная карта: небо поворачивается, под картинкой четыре роли */
+let sectSel = 'light', sectFlip = false;
+const sectPick = () => { const S = sectOf(C), day = S.day !== sectFlip; return {S, day, R:sectRoles(day)}; };
+const sectCard = () => { const X = SECT[lang], {day, R} = sectPick(), k = R[sectSel], [t, tip] = X.t[sectSel === 'test' ? k+'T' : k]; return `<h3>${X.c[sectSel]}: ${NAMES[k]}</h3><p>${t}</p><p><b>${LIFE[lang].tip}.</b> ${tip}</p><p><b>${X.yours}.</b> ${NAMES[k]} ${SIGN_IN[C.pts[k].sign]}, ${U.hN(C.pts[k].house)}. ${signLine(k)}${hs(k)}</p>`; };
+const sectTop = () => { const X = SECT[lang], {S, day} = sectPick(), [h, t, tip] = day ? X.d : X.n; return `<p class="lab">${sectFlip ? X.other : S.day ? X.day : X.night}</p><h3>${h}</h3><p>${t}</p><p>${tip}</p>${S.edge ? `<p><b>${X.edge}</b></p>` : ''}<button type="button" class="quiet" data-sect="flip">${sectFlip ? X.back : X.flip}</button>`; };
+const sectBtns = () => { const X = SECT[lang], {R} = sectPick(); return Object.keys(R).map(k => `<button type="button" class="srole" data-sect="${k}" aria-pressed="${k === sectSel}"><span class="ic">${glyph(PG[R[k]])}</span><b>${X.c[k]}</b><small>${NAMES[R[k]]}</small></button>`).join(''); };
+const sectSvg = () => `<svg id="sectp" viewBox="0 0 640 400" aria-hidden="true" class="${sectPick().day ? 'day' : ''}"><defs><clipPath id="sclip"><rect width="640" height="400" rx="28"/></clipPath><linearGradient id="sday" x2="0" y2="1"><stop stop-color="#ff8fa3"/><stop offset="1" stop-color="#ffe3d3"/></linearGradient><linearGradient id="snig" x2="0" y2="1"><stop stop-color="#1f020b"/><stop offset="1" stop-color="#7a0a29"/></linearGradient></defs><g clip-path="url(#sclip)"><rect width="640" height="400" fill="url(#snig)"/><g class="sst">${STARS.slice(0, 40).map(q => `<circle cx="${q[0].toFixed(0)}" cy="${(q[1]*.8).toFixed(0)}" r="${q[2]}" fill="#fff0e6"/>`).join('')}</g><rect class="sdl" width="640" height="400" fill="url(#sday)"/><g class="sturn"><g transform="translate(320 120)"><g class="sup">${rays(0, 0, 62, 92, 20, '#ff4d6d')}${ci(0, 0, 58, '#fff0e6', '#ff4d6d', 4)}${face(0, 0, 1.9)}</g></g><g transform="translate(320 480)"><g class="sup"><circle r="58" fill="#fff0e6"/><circle cx="24" cy="-22" r="9" fill="#f3c9c4"/><circle cx="-30" cy="24" r="7" fill="#f3c9c4"/>${face(0, 0, 1.9)}</g></g></g><path d="M0 306q90-46 190-18t190 2 260-6v116H0z" fill="#8d0a2c"/><path d="M0 344q120-36 260-8t380-14v78H0z" fill="#5a0620"/><g fill="#4d0519"><path d="M96 312v-44l30-24 30 24v44z"/><path d="M500 318l22-70 22 70z"/><path d="M534 322l16-50 16 50z"/></g><path class="swin" d="M116 282h20v18h-20z"/></g></svg>`;
+function sectBox() { const X = SECT[lang]; if (!C.known) return `<p>${X.no}</p><button data-go="#chart" data-fix="1">${U.edit}</button>`; sectFlip = false; return `<p>${X.p}</p><div class="cols livg"><div>${sectSvg()}</div><div class="panel livc" id="secttop" aria-live="polite">${sectTop()}</div></div><div class="sroles" id="sectb">${sectBtns()}</div><div class="panel wide" id="sectc" aria-live="polite">${sectCard()}</div><p class="src">${X.from}</p>`; }
+function sectSet(k) { if (k === 'flip') sectFlip = !sectFlip; else sectSel = k; $('sectp').classList.toggle('day', sectPick().day); if (k === 'flip') $('secttop').innerHTML = sectTop(); $('sectb').innerHTML = sectBtns(); $('sectc').innerHTML = sectCard(); document.querySelector(`[data-sect="${k}"]`).focus({preventScroll:true}); }
+
 /* вся картина */
 const wholeSay = k => { const X = SIMP[lang], q = C.pts[k]; return X.who[k] ? `${X.who[k]} ${X.how[q.sign]}${q.house ? `, ${X.most} ${X.wh[q.house-1]}` : ''}` : WHOLE[lang].small[k]; };
 function wholeBox() {
   const W0 = WHOLE[lang], X = SIMP[lang], top = l => l.indexOf(Math.max(...l)), e = top(C.el), m = top(C.mo), a = topLink(), low = C.el.map((v, i) => v/C.elSum <= .08 ? i : -1).filter(i => i >= 0), pc = v => Math.round(v/C.elSum*100);
   const row = k => { const q = C.pts[k], s = IN_SIGN[k]?.[q.sign], ho = q.house && k !== 'asc' && k !== 'mc' ? q.house : 0; return `<details class="cusp"><summary><span class="ic">${glyph(PG[k])}</span><span><b>${NAMES[k]} ${SIGN_IN[q.sign]}${ho ? ', '+U.hN(ho) : ''}</b><small>${wholeSay(k)}</small></span></summary><div><p>${signLine(k)}</p>${s?.plus ? `<p><b>${W0.gift}.</b> ${up1(s.plus)}.</p><p><b>${W0.cost}.</b> ${up1(s.minus)}.</p>` : ''}${ho ? `<p><b>${W0.house}: ${HOUSE[ho-1]}.</b>${hs(k)}</p>` : ''}${q.retro && k !== 'node' && k !== 'lilith' ? `<p>${W0.back}</p>` : ''}<p class="when">${posT(q)}</p></div></details>`; };
-  return `<p>${W0.p}</p>${C.known ? '' : `<p>${W0.nohouse}</p>`}<div class="cusps whole">${Object.keys(C.pts).map(row).join('')}</div><h3 class="gap">${W0.in}</h3><p class="big">${['sun','moon'].map(k => wholeSay(k)+'.').join(' ')}</p><ul class="list"><li><b>${W0.main}${low1(ELS[e])}, ${pc(C.el[e])}%.</b> ${EL_HI[e]}</li>${low.length ? `<li><b>${W0.less}${low.map(i => low1(ELS[i])).join(', ')}.</b> ${low.map(i => EL_LO[i]).join(' ')}</li>` : ''}<li><b>${W0.act}${low1(X.mo[m][0])}.</b> ${X.mo[m][1]}</li>${C.known ? `<li><b>${W0.zone}${HOUSE[fullHouse()]}.</b></li>` : ''}${a ? `<li><b>${W0.link}${NAMES[a.a]} + ${NAMES[a.b]}.</b> ${aspText(a).t}</li>` : ''}</ul>`;
+  return `<p>${W0.p}</p>${C.known ? '' : `<p>${W0.nohouse}</p>`}<div class="cusps whole">${Object.keys(C.pts).map(row).join('')}</div><h3 class="gap">${W0.in}</h3><p class="big">${['sun','moon'].map(k => wholeSay(k)+'.').join(' ')}</p><ul class="list">${C.known ? (q => `<li><b>${q ? SECT[lang].day : SECT[lang].night}.</b> ${(q ? SECT[lang].d : SECT[lang].n)[1]}</li>`)(sectOf(C).day) : ''}<li><b>${W0.main}${low1(ELS[e])}, ${pc(C.el[e])}%.</b> ${EL_HI[e]}</li>${low.length ? `<li><b>${W0.less}${low.map(i => low1(ELS[i])).join(', ')}.</b> ${low.map(i => EL_LO[i]).join(' ')}</li>` : ''}<li><b>${W0.act}${low1(X.mo[m][0])}.</b> ${X.mo[m][1]}</li>${C.known ? `<li><b>${W0.zone}${HOUSE[fullHouse()]}.</b></li>` : ''}${a ? `<li><b>${W0.link}${NAMES[a.a]} + ${NAMES[a.b]}.</b> ${aspText(a).t}</li>` : ''}</ul>`;
 }
 function readingView() {
   if (!person()) { $('reading').innerHTML = need(); return; }
@@ -582,6 +592,7 @@ function readingView() {
   ['core',null,portrait()],
   ['live',null,liveBox()],
   ['birth',null,birthBox()],
+  ['sect',null,sectBox()],
   ['char',null,`<p>${D.char_p}</p><div class="traits">${all.slice(0, n).map(trait).join('')}</div>${all.length > n ? `<details class="rest"><summary>${D.more}</summary><div class="traits">${all.slice(n).map(trait).join('')}</div></details>` : ''}`],
   ['both',11,`<h3>${U.plus}</h3><ul class="list">${traits('plus').map(x=>li(x.t,x.y)).join('')}</ul><h3 style="margin-top:34px">${U.minus}</h3><ul class="list">${traits('minus').map(x=>li(x.t,x.y)).join('')}</ul>`],
   ['heart',null,heartBox()],
@@ -597,8 +608,8 @@ function readingView() {
   ['path',17,`<ul class="list">${li(U.growp(NODE_SIGN[C.pts.node.sign])+(k?' '+IN_HOUSE.node[C.pts.node.house-1]:''),inP('node'))}${k?li(U.rul(NAMES[ru],T[ru],HOUSE[C.pts[ru].house-1]),U.rulw):''}</ul>`],
   ['fine',null,`<p>${D.fine_p}</p><div class="fine">${fineDetails(C, D, U).map(([h, t, y]) => `<div>${y ? `<span class="lab">${y}</span>` : ''}<h3>${h}</h3><p>${t}</p></div>`).join('')}</div>`],
   ['whole',null,wholeBox()]];
-  const ttl = id => ({core:PORT[lang].h, live:LIVE[lang].nav, heart:HEART[lang].nav, purse:PURSE[lang].nav, kin:KIN[lang].nav, birth:PORT[lang].b, mate:PORT[lang].m, whole:WHOLE[lang].h})[id] || U.sec[id] || D[id];
-  $('reading').innerHTML = `<div class="band" style="padding-bottom:24px"><h1>${U.you(esc(person().name))}</h1><div class="row" style="margin:0 0 18px">${modeBox()}<button class="quiet" data-exp="all">${EXP[lang].open}</button></div><div class="scroll">${secs.map(s=>`<a href="#reading" data-sec="${s[0]}">${ttl(s[0])}</a>`).join('')}</div></div>` + secs.map(([id,n,body],i) => `<div class="band ${id === 'kin' ? 'ruby' : ['blush','','ruby',''][i%4]}" id="s-${id}">${READ_OPEN.includes(id) ? `<h2>${ttl(id)}</h2>` : `<details class="fold"><summary><h2>${ttl(id)}</h2></summary>`}${n===null?body:`<div class="pic ${i%2?'flip':''}"><div>${body}</div>${art(n)}</div>`}${id === 'whole' || (id === 'mate' && ageOf(person()) < 18) ? '' : aiBox(`data-deep="${ttl(id)}"`,U.deep)}${READ_OPEN.includes(id) ? '' : '</details>'}</div>`).join('');
+  const ttl = id => ({core:PORT[lang].h, live:LIVE[lang].nav, heart:HEART[lang].nav, purse:PURSE[lang].nav, kin:KIN[lang].nav, birth:PORT[lang].b, mate:PORT[lang].m, whole:WHOLE[lang].h, sect:SECT[lang].nav})[id] || U.sec[id] || D[id];
+  $('reading').innerHTML = `<div class="band" style="padding-bottom:24px"><h1>${U.you(esc(person().name))}</h1><div class="row" style="margin:0 0 18px">${modeBox()}<button class="quiet" data-exp="all">${EXP[lang].open}</button></div><div class="scroll">${secs.map(s=>`<a href="#reading" data-sec="${s[0]}">${ttl(s[0])}</a>`).join('')}</div></div>` + secs.map(([id,n,body],i) => `<div class="band ${id === 'kin' ? 'ruby' : id === 'sect' ? 'blush' : ['blush','','ruby',''][(i > 3 ? i-1 : i)%4]}" id="s-${id}">${READ_OPEN.includes(id) ? `<h2>${ttl(id)}</h2>` : `<details class="fold"><summary><h2>${ttl(id)}</h2></summary>`}${n===null?body:`<div class="pic ${i%2?'flip':''}"><div>${body}</div>${art(n)}</div>`}${id === 'whole' || (id === 'mate' && ageOf(person()) < 18) ? '' : aiBox(`data-deep="${ttl(id)}"`,U.deep)}${READ_OPEN.includes(id) ? '' : '</details>'}</div>`).join('');
   faceNow = duoNow = purNow = null; faceTo(liveSel); duoTo(heartSel); moonPose('pus', [0, 0, -8, 1, 20, -6]); purTo(purseSel); kinNow = null; kinTo(kinSel);
 }
 
@@ -892,6 +903,7 @@ function chartText() {
   const l = [`Сегодня ${isoDay(new Date())}. Возраст ${profection(C,new Date()).age}. ${C.known?`Дома: ${C.system==='whole'||C.polar?'целые знаки':'Плацидус'}; карта ${C.day?'дневная':'ночная'}.`:'Время рождения неизвестно: дома и Асцендент не использовать.'}`];
   for (const k in C.pts) l.push(`${NAMES[k]}: ${posT(C.pts[k])}${C.pts[k].retro?' R':''}${C.pts[k].house?', '+U.hN(C.pts[k].house):''}${C.pts[k].wh?` (целые знаки: ${C.pts[k].wh})`:''}`);
   if (C.known) l.push('Куспиды: '+C.cusps.map((x,i)=>`${i+1} ${SIGNS[Math.floor(x/30)]} ${Math.floor(x%30)}°`).join(', '), 'Жребий Фортуны: '+SIGNS[Math.floor(C.fortune/30)]);
+  if (C.known) { const q = sectOf(C), r = sectRoles(q.day); l.push(`Карта ${q.day ? 'дневная' : 'ночная'}${q.edge ? ' (Солнце у горизонта, возможна ошибка)' : ''}: главный свет ${NAMES[r.light]}, помощник ${NAMES[r.help]}, трудный учитель ${NAMES[r.test]}`); }
   l.push('Аспекты: '+C.asp.slice(0,26).map(aspName).join('; '), 'Стихии: '+ELS.map((e,i)=>`${e} ${Math.round(C.el[i]/C.elSum*100)}%`).join(', '), 'Арканы рождения: '+birthCards(person().date).map(c=>c.n).join(', '));
   l.push('Транзиты на год: '+transits(C,new Date(),365).slice(0,24).map(t=>`${NAMES[t.tr]} ${U.asp[t.asp]} ${NAMES[t.k]} ${isoDay(t.d0)}..${isoDay(t.d1)}`).join('; '));
   return l.join('\n');
@@ -1082,7 +1094,7 @@ const fill = p => { $('name').value = p?.name||''; $('date').value = p?.date||''
 function switchPerson() { geoPick = null; elSel = skySel = lifeSel = orbSel = kZone = null; kStep = monSel = 0; busy?.abort(); spread = null; allRoles = false; sel = 'sun'; recalc(); render(); }
 document.addEventListener('click', e => {
   /* сайт вокруг может ставить свои data-… на html и body: это не кнопки */
-  let b = e.target.closest('[data-go],[data-act],[data-person],[data-sys],[data-row],[data-deep],[data-spread],[data-q],[data-sec],[data-lang],[data-vote],[data-route],[data-all],[data-career],[data-pair-add],[data-rel],[data-duo],[data-pp],[data-gtheme],[data-greg],[data-zoom],[data-gq],[data-geo],[data-wz],[data-wd],[data-karma],[data-del],[data-about],[data-flip],[data-solar],[data-exp],[data-mode],[data-tour],[data-el],[data-skp],[data-mk],[data-turn],[data-own],[data-today],[data-day],[data-shift],[data-cal],[data-life],[data-lifego],[data-lifeai],[data-orb],[data-live],[data-heart],[data-purse],[data-kin],[data-mday],[data-kstep],[data-kzone],[data-mon]'); if (b === document.documentElement || b === document.body) b = null; if (panned) { panned = false; return; } if (!b) { const m = e.target.closest('#mapbox svg'); if (m) mapTap(e, m); return; } const d = b.dataset;
+  let b = e.target.closest('[data-go],[data-act],[data-person],[data-sys],[data-row],[data-deep],[data-spread],[data-q],[data-sec],[data-lang],[data-vote],[data-route],[data-all],[data-career],[data-pair-add],[data-rel],[data-duo],[data-pp],[data-gtheme],[data-greg],[data-zoom],[data-gq],[data-geo],[data-wz],[data-wd],[data-karma],[data-del],[data-about],[data-flip],[data-solar],[data-exp],[data-mode],[data-tour],[data-el],[data-skp],[data-mk],[data-turn],[data-own],[data-today],[data-day],[data-shift],[data-cal],[data-life],[data-lifego],[data-lifeai],[data-orb],[data-live],[data-heart],[data-purse],[data-kin],[data-sect],[data-mday],[data-kstep],[data-kzone],[data-mon]'); if (b === document.documentElement || b === document.body) b = null; if (panned) { panned = false; return; } if (!b) { const m = e.target.closest('#mapbox svg'); if (m) mapTap(e, m); return; } const d = b.dataset;
   if (d.go) { location.hash = d.go; if (d.fix) setTimeout(() => { editing = cur; fill(person()); chartView(); $('time').focus(); }, 60); }
   else if (d.del) {
     if (d.del === '1') { d.del = '2'; b.textContent = WX[lang].del2; setTimeout(() => { if (b.isConnected) { b.dataset.del = '1'; b.textContent = WX[lang].del; } }, 4000); return; }
@@ -1121,6 +1133,7 @@ document.addEventListener('click', e => {
   else if (d.heart) heartSet(d.heart);
   else if (d.purse) purseSet(d.purse);
   else if (d.kin) kinSet(d.kin);
+  else if (d.sect) sectSet(d.sect);
   else if (d.mday) moonDay(d.mday);
   else if (d.orb) { orbSet(+d.orb); if (innerWidth <= 820) $('orbc').scrollIntoView({block:'nearest', behavior:calm() ? 'auto' : 'smooth'}); }
   else if (d.kstep) { const nav = b.classList.contains('quiet'), up = +d.kstep > kStep; kStep = +d.kstep; $('kpath').innerHTML = kPath(); const q = $('kpath').querySelectorAll('.row button'); (nav ? q[up ? 1 : 0].disabled ? q[up ? 0 : 1] : q[up ? 1 : 0] : $('kpath').querySelectorAll('.steps4 button')[kStep]).focus({preventScroll:true}); }
